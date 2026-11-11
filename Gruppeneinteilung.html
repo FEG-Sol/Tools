@@ -245,7 +245,8 @@
 		}
 
 		#newClassDialog input[type="text"],
-		#newClassDialog textarea {
+		#newClassDialog textarea,
+		#editStudentsDialog textarea {
 		    box-sizing: border-box;
 		    width: 100%;
 		    padding: 8px 12px;
@@ -257,13 +258,15 @@
 		}
 
 		#newClassDialog input[type="text"]:focus,
-		#newClassDialog textarea:focus {
+		#newClassDialog textarea:focus,
+		#editStudentsDialog textarea:focus {
 		    outline: none;
 		    border-color: #007AFF;
 		    box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.1);
 		}
 
-		#newClassDialog textarea {
+		#newClassDialog textarea,
+		#editStudentsDialog textarea {
 		    resize: vertical;
 		    min-height: 100px;
 		    max-height: 250px;
@@ -271,75 +274,149 @@
 		    background: #f8f9fa;
 		}
 
-		#newClassDialog .btn {
+		#newClassDialog .btn,
+		#editStudentsDialog .btn {
 		    margin-right: 5px;
 		    margin-top: 5px;
 		}
 
-		.student-list {
-		    max-height: 250px;
-		    overflow-y: auto;
-		    margin: 10px 0;
-		    padding: 5px;
-		    background: #f8f9fa;
-		    border-radius: 4px;
-		    border: 1px solid #ddd;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		.container {
+		    position: relative;
 		}
 
-		.student-entry {
+		#classManagement {
+		    padding-right: 50px;
+		}
+
+		.eye-btn {
+		    position: absolute;
+		    top: 12px;
+		    right: 12px;
+		    width: 38px;
+		    height: 34px;
+		    padding: 0;
 		    display: flex;
-		    justify-content: space-between;
 		    align-items: center;
-		    padding: 8px 12px;
-		    margin: 2px 0;
-		    background: white;
-		    border-radius: 4px;
+		    justify-content: center;
+		    background: #f8f9fa;
+		    color: #007AFF;
+		    border: 2px solid #007AFF;
+		    border-radius: 6px;
+		    cursor: pointer;
 		}
 
-		.student-entry:hover {
-		    background: #f0f0f0;
+		.eye-btn:hover {
+		    background: #e7f1ff;
 		}
 
-		.delete-student {
-		    color: #dc3545;
+		.eye-btn.hidden {
+		    display: none;
+		}
+
+		.student-score {
+		    font-size: 11px;
+		    color: #6c757d;
+		    margin-left: 6px;
+		}
+
+		.hide-scores .student-score {
+		    display: none;
+		}
+
+		.info-toggle {
+		    display: inline-flex;
+		    align-items: center;
+		    padding: 2px 0;
+		    margin: 0 0 8px 0;
 		    background: none;
 		    border: none;
-		    cursor: pointer;
-		    padding: 0 8px;
-		    font-size: 18px;
-		    font-weight: bold;
-		    border-radius: 4px;
-		}
-
-		.delete-student:hover {
-		    background-color: #dc3545;
-		    color: white;
-		}
-
-		.add-student-form {
-		    display: block;
-		    gap: 5px;
-		    margin: 10px 0;
-		}
-
-		.add-student-form input {
-		    flex-grow: 1;
-		    padding: 8px 12px;
-		    border: 1px solid #ddd;
-		    border-radius: 4px;
+		    color: #007AFF;
 		    font-size: 14px;
+		    cursor: pointer;
 		}
 
-		.add-student-form input:focus {
-		    outline: none;
-		    border-color: #007AFF;
-		    box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.1);
+		.info-toggle:hover {
+		    text-decoration: underline;
+		}
+
+		.info-toggle .info-btn {
+		    margin: 0 6px 0 0;
+		}
+
+		.info-btn {
+		    display: inline-flex;
+		    align-items: center;
+		    justify-content: center;
+		    width: 20px;
+		    height: 20px;
+		    padding: 0;
+		    margin-left: 8px;
+		    vertical-align: middle;
+		    border: 1px solid #007AFF;
+		    border-radius: 50%;
+		    background: white;
+		    color: #007AFF;
+		    font-family: Georgia, serif;
+		    font-size: 13px;
+		    font-weight: bold;
+		    font-style: italic;
+		    cursor: pointer;
+		}
+
+		.info-box {
+		    font-size: 13px;
+		    line-height: 1.45;
+		    color: #333;
+		    background: #eef5ff;
+		    border: 1px solid #cfe2ff;
+		    border-radius: 4px;
+		    padding: 8px 10px;
+		    margin: 0 0 10px 0;
+		}
+
+		.info-box code {
+		    background: white;
+		    padding: 0 4px;
+		    border-radius: 3px;
+		}
+
+		.mode-btn {
+		    background-color: #f8f9fa;
+		    color: black;
+		    border: 2px solid #007AFF;
+		    padding: 8px 14px;
+		}
+
+		.mode-btn:hover {
+		    background-color: #e7f1ff;
+		    color: black;
+		}
+
+		.mode-buttons {
+		    display: flex;
+		    flex-wrap: wrap;
+		    align-items: center;
 		}
 
     </style>
 </head>
-<body>
+<body class="hide-scores">
     <div class="container">
+        <button type="button" class="eye-btn hidden" id="toggleScoresButton" onclick="toggleScores()" title="Leistung einblenden" aria-label="Leistung einblenden"></button>
         <div id="classManagement">
             <select id="classSelect" onchange="selectClass()">
                 <option value="">Klasse auswählen...</option>
@@ -353,24 +430,28 @@
             <h3>Neue Klasse erstellen</h3>
             <input type="text" id="newClassName" placeholder="Klassenname">
             <textarea id="studentsList" placeholder="Schülernamen (einer pro Zeile)"></textarea>
-            <button class="btn" onclick="createNewClass()">Erstellen</button>
-            <button class="btn" onclick="hideNewClassDialog()">Abbrechen</button>
+            <button type="button" class="info-toggle" onclick="toggleInfo('newClassInfo')"><span class="info-btn">i</span>Leistung angeben</button>
+            <div class="info-box hidden" id="newClassInfo">
+                Pro Zeile ein Name. Optional kann dahinter eine Leistung stehen (Punkte, Note oder Buchstabe), getrennt durch Komma, Semikolon oder Tab, z. B. <code>Anna Beispiel; 2</code> oder <code>Ben Muster, 87</code>. Das geht auch direkt aus Excel (zwei Spalten einfügen). Zahlen und Buchstaben bitte nicht mischen. Mit Leistungsangaben kannst du die Gruppen auch nach Niveau bilden lassen, entweder mit ähnlichem oder mit gemischtem Niveau.
+            </div>
+            <div>
+                <button class="btn" onclick="createNewClass()">Erstellen</button>
+                <button class="btn" onclick="hideNewClassDialog()">Abbrechen</button>
+            </div>
         </div>
 
 		<div id="editStudentsDialog" class="hidden">
-            <h3>Hinzufügen</h3>
-            <div class="add-student-form">
-                <input type="text" id="newStudentName" placeholder="Name hinzufügen">
-                <button class="btn" onclick="addStudent()">Hinzufügen</button>
+            <h3>Schüler bearbeiten</h3>
+            <textarea id="editStudentsText" style="height: 220px;" placeholder="Schülernamen (einer pro Zeile)"></textarea>
+            <button type="button" class="info-toggle" onclick="toggleInfo('editClassInfo')"><span class="info-btn">i</span>Leistung angeben</button>
+            <div class="info-box hidden" id="editClassInfo">
+                Pro Zeile ein Name. Optional kann dahinter eine Leistung stehen (Punkte, Note oder Buchstabe), getrennt durch Komma, Semikolon oder Tab, z. B. <code>Anna Beispiel; 2</code> oder <code>Ben Muster, 87</code>. Das geht auch direkt aus Excel (zwei Spalten einfügen). Zahlen und Buchstaben bitte nicht mischen. Mit Leistungsangaben kannst du die Gruppen auch nach Niveau bilden lassen, entweder mit ähnlichem oder mit gemischtem Niveau. Namen, die du löschst, werden aus der Klasse entfernt, neue Zeilen werden hinzugefügt.
             </div>
-			<h3>Löschen</h3>
-            <div class="student-list" id="studentList">
-                <!-- Wird dynamisch gefüllt -->
+            <div>
+                <button class="btn" onclick="saveEditedStudents()">Speichern</button>
+                <button class="btn" onclick="hideEditStudentsDialog()">Abbrechen</button>
             </div>
-            <button class="btn" onclick="hideEditStudentsDialog()">Fertig</button>
         </div>
-
-
 
 		<div id="groupManagement" class="hidden">
 		    <div class="students-pool-container">
@@ -393,8 +474,10 @@
 		            <label for="studentsPerGroup">oder max. Schüler pro Gruppe:</label>
 		            <input type="number" id="studentsPerGroup" min="2" onchange="updateGroups('size')">
 		        </div>
-		        <div>
+		        <div class="mode-buttons">
 					<button class="btn" onclick="randomizeGroups()">Gruppen zufällig füllen</button>
+					<button class="btn mode-btn hidden" id="homogeneousButton" onclick="fillGroupsByPerformance('homogeneous')" title="Schüler mit ähnlicher Leistung kommen zusammen in eine Gruppe">Ähnliches Niveau</button>
+					<button class="btn mode-btn hidden" id="heterogeneousButton" onclick="fillGroupsByPerformance('heterogeneous')" title="Jede Gruppe bekommt eine Mischung aus starken und schwächeren Schülern">Gemischtes Niveau</button>
 				</div>
 		    </div>
 
@@ -424,7 +507,8 @@
     <script>
         let state = {
             classes: {},
-            currentClass: null
+            currentClass: null,
+            showScores: false
         };
 
         // --- IndexedDB helper functions ---
@@ -492,6 +576,7 @@
         // Ensure we load state from IndexedDB before initializing UI
         document.addEventListener('DOMContentLoaded', async () => {
             await loadState();
+            applyScoreVisibility();
             updateClassSelect();
             if (state.currentClass) {
                 document.getElementById('groupManagement').classList.remove('hidden');
@@ -499,6 +584,169 @@
                 updateGroups('count');
             }
         });
+
+        // --- Leistungswerte ---
+
+        // Trennt "Name; Wert", "Name, Wert" oder "Name<Tab>Wert". Wert = Zahl (auch 2,5 / 2+ / 3-) oder Buchstabe (auch B+ / C-).
+        // Zeilen ohne erkennbaren Wert werden als reiner Name behandelt (z. B. "Müller, Anna").
+        function parseStudentLine(line) {
+            const m = line.match(/^(.+?)\s*[\t;,]\s*(\d+(?:[.,]\d+)?[+\-]?|[A-Za-zÄÖÜäöü][+\-]?)\s*$/);
+            if (m && m[1].trim()) {
+                return { name: m[1].trim(), score: m[2].trim() };
+            }
+            return { name: line.trim(), score: null };
+        }
+
+        function isValidScore(raw) {
+            return /^(\d+(?:[.,]\d+)?[+\-]?|[A-Za-zÄÖÜäöü][+\-]?)$/.test(raw);
+        }
+
+        // Wandelt einen Wert in eine Zahl zum Sortieren um.
+        // Zahlen: numerisch. Buchstaben: A=1, B=2, ... Zusatz nach Notenlogik: "+" etwas besser, "-" etwas schlechter.
+        // Die Richtung (hoch/niedrig = gut) ist egal, nur die Reihenfolge zählt.
+        function scoreToKey(raw) {
+            let s = String(raw).trim();
+            let mod = 0;
+            const last = s.slice(-1);
+            if (last === '+') { mod = -0.3; s = s.slice(0, -1); }
+            else if (last === '-') { mod = 0.3; s = s.slice(0, -1); }
+            if (/^\d/.test(s)) {
+                return parseFloat(s.replace(',', '.')) + mod;
+            }
+            return (s.toUpperCase().charCodeAt(0) - 64) + mod;
+        }
+
+        function getClassData() {
+            return state.currentClass ? state.classes[state.currentClass] : null;
+        }
+
+        function classHasScores(classData) {
+            if (!classData || !classData.scores) return false;
+            return classData.students.some(s => classData.scores[s] !== undefined && classData.scores[s] !== '');
+        }
+
+        function updateScoreButtons() {
+            const show = classHasScores(getClassData());
+            document.getElementById('homogeneousButton').classList.toggle('hidden', !show);
+            document.getElementById('heterogeneousButton').classList.toggle('hidden', !show);
+            document.getElementById('toggleScoresButton').classList.toggle('hidden', !show);
+        }
+
+        // --- Leistung ein-/ausblenden (Auge) ---
+        const EYE_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+        const EYE_OFF_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
+        function applyScoreVisibility() {
+            const visible = !!state.showScores;
+            document.body.classList.toggle('hide-scores', !visible);
+            const btn = document.getElementById('toggleScoresButton');
+            btn.innerHTML = visible ? EYE_ICON : EYE_OFF_ICON;
+            const label = visible ? 'Leistung verbergen' : 'Leistung einblenden';
+            btn.title = label;
+            btn.setAttribute('aria-label', label);
+        }
+
+        async function toggleScores() {
+            state.showScores = !state.showScores;
+            applyScoreVisibility();
+            await saveState();
+        }
+
+        function toggleInfo(id) {
+            document.getElementById(id).classList.toggle('hidden');
+        }
+
+        // Aktualisiert die angezeigten Leistungswerte an bereits vorhandenen Namen
+        function refreshScoreLabels() {
+            const scores = getClassData()?.scores || {};
+            document.querySelectorAll('.student-item').forEach(item => {
+                const label = item.querySelector('.student-score');
+                const raw = scores[item.dataset.name];
+                if (label) label.textContent = (raw !== undefined && raw !== '') ? raw : '';
+            });
+        }
+
+        // Liest ein Freitextfeld (eine Zeile pro Schüler, optional mit Leistung)
+        function parseStudentsText(text) {
+            const parsed = text.split('\n')
+                .map(s => s.trim())
+                .filter(s => s.length > 0)
+                .map(parseStudentLine);
+
+            const seen = new Set();
+            const duplicates = [];
+            parsed.forEach(p => {
+                if (seen.has(p.name)) duplicates.push(p.name);
+                seen.add(p.name);
+            });
+
+            const students = Array.from(seen)
+                .sort((a, b) => a.localeCompare(b, undefined, {sensitivity: 'base'}));
+
+            const scores = {};
+            parsed.forEach(p => {
+                if (p.score !== null) scores[p.name] = p.score;
+            });
+
+            return { students, scores, duplicates };
+        }
+
+        function getActiveStudents(classData) {
+            return classData.students.filter(s => !classData.inactiveStudents?.includes(s));
+        }
+
+        // Gleichmäßige Gruppengrößen (Rest wird auf die ersten Gruppen verteilt)
+        function getGroupSizes(totalStudents, totalGroups) {
+            const base = Math.floor(totalStudents / totalGroups);
+            const extra = totalStudents % totalGroups;
+            const sizes = Array(totalGroups).fill(base);
+            for (let i = 0; i < extra; i++) sizes[i]++;
+            return sizes;
+        }
+
+        // Liefert [{name, key}] mit leichtem Zufallsanteil. Schüler ohne Wert bekommen den Median.
+        function getStudentsWithKeys(classData) {
+            const active = getActiveStudents(classData);
+            const known = active
+                .filter(s => classData.scores && classData.scores[s] !== undefined && classData.scores[s] !== '')
+                .map(s => scoreToKey(classData.scores[s]));
+            if (known.length === 0) return null;
+
+            const sortedKnown = known.slice().sort((a, b) => a - b);
+            const mid = Math.floor(sortedKnown.length / 2);
+            const median = sortedKnown.length % 2
+                ? sortedKnown[mid]
+                : (sortedKnown[mid - 1] + sortedKnown[mid]) / 2;
+            const spread = sortedKnown[sortedKnown.length - 1] - sortedKnown[0];
+
+            return active.map(name => {
+                const raw = classData.scores?.[name];
+                const hasScore = raw !== undefined && raw !== '';
+                const key = hasScore ? scoreToKey(raw) : median;
+                // Kleiner Zufallsanteil (±5 % der Spannweite), damit Neu-Klicken andere Gruppen liefert.
+                // Gleiche Werte werden dadurch immer zufällig gemischt.
+                const jitter = (Math.random() - 0.5) * spread * 0.1 + (Math.random() - 0.5) * 1e-6;
+                return { name, key: key + jitter, missing: !hasScore };
+            });
+        }
+
+        function createStudentItem(name, score) {
+            const item = document.createElement('div');
+            item.className = 'student-item';
+            item.dataset.name = name;
+
+            const nameEl = document.createElement('span');
+            nameEl.className = 'student-name';
+            nameEl.textContent = name;
+            item.appendChild(nameEl);
+
+            const raw = score ?? getClassData()?.scores?.[name];
+            const scoreEl = document.createElement('span');
+            scoreEl.className = 'student-score';
+            scoreEl.textContent = (raw !== undefined && raw !== '') ? raw : '';
+            item.appendChild(scoreEl);
+            return item;
+        }
 
         function updateClassSelect() {
             const select = document.getElementById('classSelect');
@@ -544,19 +792,21 @@
                 return;
             }
 
-			const students = studentsText.split('\n')
-			    .map(s => s.trim())
-			    .filter(s => s.length > 0)
-			    .sort((a, b) => a.localeCompare(b, undefined, {sensitivity: 'base'}));
-
+			const { students, scores, duplicates } = parseStudentsText(studentsText);
 
             if (students.length < 2) {
                 alert('Bitte geben Sie mindestens zwei Schüler ein.');
                 return;
             }
 
+            if (duplicates.length > 0) {
+                alert('Doppelte Namen gefunden: ' + Array.from(new Set(duplicates)).join(', ') + '\nBitte jeden Namen nur einmal eingeben.');
+                return;
+            }
+
             state.classes[className] = {
-                students: students
+                students: students,
+                scores: scores
             };
 
             await saveState();
@@ -620,6 +870,7 @@
                 container.appendChild(group);
             }
 
+            updateScoreButtons();
             updateStudentsPool();
             initializeDragAndDrop();
         }
@@ -648,14 +899,12 @@
 
 		    const assignedStudents = new Set();
 		    document.querySelectorAll('.group-content .student-item').forEach(item => {
-		        assignedStudents.add(item.textContent);
+		        assignedStudents.add(item.dataset.name);
 		    });
 
 		    state.classes[state.currentClass].students.forEach(student => {
 		        if (!assignedStudents.has(student)) {
-		            const item = document.createElement('div');
-		            item.className = 'student-item';
-		            item.textContent = student;
+		            const item = createStudentItem(student);
 		            item.onclick = () => toggleStudentActive(student, item);
 		            if (state.classes[state.currentClass].inactiveStudents?.includes(student)) {
 		                item.classList.add('inactive-student');
@@ -721,14 +970,7 @@
 
 		    // Berechne die ideale Gruppengröße basierend auf den aktiven Schülern
 		    const totalActiveStudents = activeStudents.length;
-		    const minStudentsPerGroup = Math.floor(totalActiveStudents / totalGroups);
-		    const extraStudents = totalActiveStudents % totalGroups;
-
-		    // Erstelle ein Array mit den Zielgrößen für jede Gruppe
-		    const targetSizes = Array(totalGroups).fill(minStudentsPerGroup);
-		    for (let i = 0; i < extraStudents; i++) {
-		        targetSizes[i]++; // Verteile Extra-Schüler auf die ersten Gruppen
-		    }
+		    const targetSizes = getGroupSizes(totalActiveStudents, totalGroups);
 
 		    // Entferne alle aktuellen Schüler aus den Gruppen
 		    groups.forEach(group => group.innerHTML = '');
@@ -737,11 +979,75 @@
 		    let studentIndex = 0;
 		    groups.forEach((group, groupIndex) => {
 		        for (let i = 0; i < targetSizes[groupIndex] && studentIndex < totalActiveStudents; i++) {
-		            const item = document.createElement('div');
-		            item.className = 'student-item';
-		            item.textContent = activeStudents[studentIndex++];
-		            group.appendChild(item);
+		            group.appendChild(createStudentItem(activeStudents[studentIndex++]));
 		        }
+		    });
+
+		    updateStudentsPool();
+		    await saveState();
+		}
+
+		// Füllt die Gruppen nach Leistung.
+		// 'homogeneous': Schüler werden nach Leistung sortiert und der Reihe nach in Blöcken auf die Gruppen verteilt.
+		// 'heterogeneous': Schüler werden nach Leistung sortiert und im "Schlangenmuster" (1..n, n..1, 1..n, ...)
+		//                  auf die Gruppen verteilt, sodass alle Gruppen einen ähnlichen Durchschnitt haben.
+		async function fillGroupsByPerformance(mode) {
+		    const classData = getClassData();
+		    if (!classData) return;
+
+		    const groups = Array.from(document.querySelectorAll('.group-content'));
+		    const totalGroups = groups.length;
+		    if (totalGroups === 0) return;
+
+		    const entries = getStudentsWithKeys(classData);
+		    if (!entries || entries.length === 0) return;
+
+		    const missing = entries.filter(e => e.missing).map(e => e.name);
+		    if (missing.length > 0) {
+		        const names = missing.slice(0, 5).join(', ') + (missing.length > 5 ? ', ...' : '');
+		        if (!confirm(`Für ${missing.length} aktive(n) Schüler(in) fehlt ein Leistungswert (${names}).\nSie werden als durchschnittlich eingestuft. Fortfahren?`)) {
+		            return;
+		        }
+		    }
+
+		    // Absteigend nach Leistung (Richtung ist für ähnlich/gemischt egal)
+		    entries.sort((a, b) => b.key - a.key);
+
+		    const assignments = Array.from({ length: totalGroups }, () => []);
+
+		    if (mode === 'homogeneous') {
+		        const sizes = getGroupSizes(entries.length, totalGroups);
+		        let idx = 0;
+		        for (let g = 0; g < totalGroups; g++) {
+		            for (let i = 0; i < sizes[g]; i++) {
+		                assignments[g].push(entries[idx++].name);
+		            }
+		        }
+		    } else {
+		        // Zufällige Reihenfolge der Gruppen und zufällige Verteilung der größeren Gruppen
+		        const order = shuffleArray(Array.from({ length: totalGroups }, (_, i) => i));
+		        const capacity = Array(totalGroups).fill(Math.floor(entries.length / totalGroups));
+		        for (let i = 0; i < entries.length % totalGroups; i++) {
+		            capacity[order[i]]++;
+		        }
+
+		        let idx = 0;
+		        let round = 0;
+		        while (idx < entries.length) {
+		            const sequence = round % 2 === 0 ? order : order.slice().reverse();
+		            for (const g of sequence) {
+		                if (idx >= entries.length) break;
+		                if (assignments[g].length < capacity[g]) {
+		                    assignments[g].push(entries[idx++].name);
+		                }
+		            }
+		            round++;
+		        }
+		    }
+
+		    groups.forEach((group, g) => {
+		        group.innerHTML = '';
+		        assignments[g].forEach(name => group.appendChild(createStudentItem(name)));
 		    });
 
 		    updateStudentsPool();
@@ -823,7 +1129,7 @@
 		    groups.forEach((group, index) => {
 		        const groupTitle = `<b>Gruppe ${index + 1}</b>`;
 		        const students = Array.from(group.querySelectorAll('.student-item'))
-		            .map(student => student.textContent)
+		            .map(student => student.dataset.name)
 		            .join("\n"); // Plaintext-Zeilenumbruch
 
 		        // Für Notepad oder andere reine Text-Editoren
@@ -890,89 +1196,71 @@
 		});
 
 		function showEditStudentsDialog() {
+            const classData = getClassData();
+            if (!classData) return;
+
+            // Gleiches Format wie beim Erstellen: eine Zeile pro Schüler, Leistung nach Semikolon
+            const lines = classData.students
+                .slice()
+                .sort((a, b) => a.localeCompare(b, undefined, {sensitivity: 'base'}))
+                .map(name => {
+                    const score = classData.scores?.[name];
+                    return (score !== undefined && score !== '') ? `${name}; ${score}` : name;
+                });
+
+            document.getElementById('editStudentsText').value = lines.join('\n');
+            document.getElementById('editClassInfo').classList.add('hidden');
             document.getElementById('editStudentsDialog').classList.remove('hidden');
-            updateStudentList();
         }
 
         function hideEditStudentsDialog() {
             document.getElementById('editStudentsDialog').classList.add('hidden');
         }
 
-        function updateStudentList() {
-            if (!state.currentClass) return;
+        async function saveEditedStudents() {
+            const classData = getClassData();
+            if (!classData) return;
 
-            const studentList = document.getElementById('studentList');
-            studentList.innerHTML = '';
+            const { students, scores, duplicates } = parseStudentsText(document.getElementById('editStudentsText').value);
 
-			state.classes[state.currentClass].students
-			    .sort((a, b) => a.localeCompare(b, undefined, {sensitivity: 'base'}))
-			    .forEach(student => {
-                const entry = document.createElement('div');
-                entry.className = 'student-entry';
-
-                const name = document.createElement('span');
-                name.textContent = student;
-
-                const deleteButton = document.createElement('button');
-                deleteButton.className = 'delete-student';
-                deleteButton.textContent = '×';
-                deleteButton.onclick = () => removeStudent(student);
-
-                entry.appendChild(name);
-                entry.appendChild(deleteButton);
-                studentList.appendChild(entry);
-            });
-        }
-
-        async function addStudent() {
-            if (!state.currentClass) return;
-
-            const input = document.getElementById('newStudentName');
-            const studentName = input.value.trim();
-
-            if (!studentName) {
-                alert('Bitte geben Sie einen Namen ein.');
+            if (students.length < 2) {
+                alert('Bitte geben Sie mindestens zwei Schüler ein.');
                 return;
             }
 
-            if (state.classes[state.currentClass].students.includes(studentName)) {
-                alert('Dieser Schüler ist bereits in der Klasse.');
+            if (duplicates.length > 0) {
+                alert('Doppelte Namen gefunden: ' + Array.from(new Set(duplicates)).join(', ') + '\nBitte jeden Namen nur einmal eingeben.');
                 return;
             }
 
-			state.classes[state.currentClass].students.push(studentName);
-			state.classes[state.currentClass].students.sort((a, b) => 
-			    a.localeCompare(b, undefined, {sensitivity: 'base'})
-			);
+            const oldNames = new Set(classData.students);
+            const newNames = new Set(students);
+            const removed = classData.students.filter(s => !newNames.has(s));
+            const added = students.filter(s => !oldNames.has(s));
 
-            await saveState();
-            updateStudentList();
-            updateStudentsPool();
-            input.value = '';
-        }
-
-        async function removeStudent(studentName) {
-            if (!state.currentClass) return;
-
-            if (confirm(`Möchten Sie ${studentName} wirklich aus der Klasse entfernen?`)) {
-                const index = state.classes[state.currentClass].students.indexOf(studentName);
-                if (index > -1) {
-                    state.classes[state.currentClass].students.splice(index, 1);
-
-                    // Entferne auch aus inactiveStudents, falls vorhanden
-                    const inactiveIndex = state.classes[state.currentClass].inactiveStudents?.indexOf(studentName);
-                    if (inactiveIndex > -1) {
-                        state.classes[state.currentClass].inactiveStudents.splice(inactiveIndex, 1);
-                    }
-
-                    await saveState();
-                    updateStudentList();
-                    updateStudentsPool();
-                    updateGroups('count');
+            if (removed.length > 0) {
+                const list = removed.slice(0, 5).join(', ') + (removed.length > 5 ? ', ...' : '');
+                if (!confirm(`${removed.length} Schüler werden aus der Klasse entfernt (${list}). Fortfahren?`)) {
+                    return;
                 }
             }
-        }
 
+            classData.students = students;
+            classData.scores = scores;
+            classData.inactiveStudents = (classData.inactiveStudents || []).filter(s => newNames.has(s));
+
+            await saveState();
+            hideEditStudentsDialog();
+
+            if (removed.length > 0 || added.length > 0) {
+                // Klassenliste hat sich geändert: Gruppen neu aufbauen
+                updateGroups('count');
+            } else {
+                // Nur Leistungswerte geändert: bestehende Gruppen behalten
+                refreshScoreLabels();
+                updateScoreButtons();
+            }
+        }
 
     </script>
 </body>
