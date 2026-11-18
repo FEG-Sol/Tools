@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -10,7 +11,7 @@
 [hidden]{display:none!important}
 html,body{margin:0;min-height:100%}
 body{font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;touch-action:manipulation}
-
+ 
 /* Kopfzeile */
 #bar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line)}
 .group{display:flex;gap:8px;align-items:center}
@@ -25,13 +26,13 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px s
 .chk{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;user-select:none}
 .chk input{width:22px;height:22px}
 .chk input:disabled+span{color:var(--muted)}
-
+ 
 /* Modi + Statistik */
 #modes{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px 0}
 .seg{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border:1px solid var(--line);background:#fff;border-radius:999px;cursor:pointer;color:var(--ink)}
 .seg.active{background:var(--ink);color:#fff;border-color:var(--ink)}
 #statbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 14px 0;color:var(--muted);font-size:14px}
-
+ 
 /* Layout */
 #layout{display:flex;gap:16px;align-items:flex-start;padding:0 14px 24px}
 #main{flex:1;min-width:0;padding-top:16px}
@@ -41,7 +42,7 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px s
 #names li{padding:5px 0;border-bottom:1px solid #eef0f4}
 #names li:last-child{border-bottom:0}
 @media(max-width:640px){#layout{flex-wrap:wrap}#names{width:100%;position:static;max-height:none}}
-
+ 
 .stage{max-width:760px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:16px}
 .stage.wide{max-width:1200px;align-items:stretch}
 .empty{max-width:520px;margin:40px auto;text-align:center;color:var(--muted);font-size:18px}
@@ -52,7 +53,7 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px s
 .fb.ok{color:var(--ok)}
 .fb.bad{color:var(--bad)}
 .btn.big{min-width:150px;font-size:18px}
-
+ 
 /* Modus 1 */
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;width:100%;max-width:720px}
 .opts.locked{pointer-events:none}
@@ -60,7 +61,7 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px s
 .opt:hover{border-color:var(--accent)}
 .opt.ok{background:#d9f5e5;border-color:var(--ok)}
 .opt.bad{background:#fde1e1;border-color:var(--bad)}
-
+ 
 /* Modus 2 */
 .row2{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;justify-content:center;width:100%}
 .col2{flex:1;min-width:260px;max-width:420px;display:flex;flex-direction:column;gap:12px}
@@ -72,11 +73,15 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px s
 .sg{font:inherit;font-size:18px;text-align:left;padding:12px 14px;min-height:46px;border:0;border-bottom:1px solid #eef0f4;background:#fff;color:var(--ink);cursor:pointer}
 .sg:last-child{border-bottom:0}
 .sg.on{background:#e6eefc}
-
+ 
 /* Modus 3 */
-.prompt{position:sticky;top:0;z-index:5;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.prompt{position:sticky;top:0;z-index:5;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 16px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.inv{visibility:hidden}
+.checkflash{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:60}
+.checkflash svg{width:min(42vmin,260px);height:auto;filter:drop-shadow(0 6px 24px rgba(0,0,0,.28));animation:chk .8s ease-out forwards}
+@keyframes chk{0%{opacity:0;transform:scale(.6)}20%{opacity:1;transform:scale(1.06)}35%{transform:scale(1)}60%{opacity:1}100%{opacity:0;transform:scale(1.08)}}
 .ask{font-size:21px}
-.prompt .fb{font-size:16px;text-align:left;flex:1;min-width:140px;min-height:0}
+.prompt .fb{grid-column:1/-1;font-size:16px;line-height:1.4;text-align:left;min-height:2.8em}
 .qwrap{position:relative;width:100%;line-height:0}
 .qwrap img{width:100%;height:auto;display:block;border-radius:8px;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .mark{position:absolute;border:3px solid;border-radius:4px;pointer-events:none}
@@ -85,7 +90,7 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px s
 .mtag{position:absolute;left:-3px;top:100%;margin-top:3px;font:600 14px/1.2 -apple-system,system-ui,sans-serif;padding:3px 8px;border-radius:5px;color:#fff;white-space:nowrap}
 .mark.ok .mtag{background:var(--ok)}
 .mark.bad .mtag{background:var(--bad)}
-
+ 
 /* Dialog "Neue Klasse" */
 #modal{position:fixed;inset:0;background:rgba(20,25,35,.55);z-index:50;display:flex;justify-content:center;padding:12px}
 .panel{background:#fff;border-radius:14px;display:flex;flex-direction:column;width:min(1300px,100%);overflow:hidden}
@@ -104,6 +109,9 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px s
 .rect{position:absolute;border:2px solid var(--c,#2f6feb);box-shadow:0 0 0 1px rgba(255,255,255,.75);pointer-events:none}
 .rect.tmp{--c:#2f6feb;background:rgba(47,111,235,.12)}
 .rect.active{border-width:3px;background:rgba(255,230,0,.2)}
+.rect.crop{border:2px dashed #fff;background:transparent;box-shadow:0 0 0 9999px rgba(0,0,0,.5)}
+.imgwrap.cropping{overflow:hidden}
+.mimg-head .btns{display:flex;gap:8px;align-items:center}
 .rect .lab{position:absolute;left:-2px;top:100%;margin-top:2px;font:600 12px/1.2 -apple-system,system-ui,sans-serif;padding:2px 6px;border-radius:4px;color:#fff;background:var(--c);white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
 .mlist{position:sticky;top:0;align-self:start;max-height:calc(100vh - 190px);overflow:auto;display:flex;flex-direction:column;gap:8px}
 .mrow{display:flex;gap:8px;align-items:center;border-left:5px solid var(--c);padding:4px 0 4px 8px;border-radius:4px}
@@ -117,9 +125,9 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px s
 </style>
 </head>
 <body>
-
+ 
 <div id="banner" hidden></div>
-
+ 
 <header id="bar">
   <div class="group">
     <select id="classSel" aria-label="Klasse"></select>
@@ -128,24 +136,25 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px s
   </div>
   <label class="chk"><input type="checkbox" id="listChk" disabled><span>Namensliste anzeigen</span></label>
 </header>
-
+ 
 <nav id="modes">
   <button class="seg" data-mode="1">Gesicht → Name · Auswahl</button>
   <button class="seg" data-mode="2">Gesicht → Name · Tippen</button>
   <button class="seg" data-mode="3">Name → Gesicht · Anklicken</button>
 </nav>
-
+ 
 <div id="statbar" hidden>
   <span id="statText"></span>
   <button id="resetBtn" class="btn" style="min-height:36px;padding:4px 12px;font-size:14px">Statistik zurücksetzen</button>
   <label class="chk" style="min-height:36px;font-size:14px"><input type="checkbox" id="autoChk"><span>Automatisch fortfahren</span></label>
+  <label class="chk" style="min-height:36px;font-size:14px"><input type="checkbox" id="mirrorChk"><span>Gesichter manchmal spiegeln</span></label>
 </div>
-
+ 
 <div id="layout">
   <main id="main"></main>
   <aside id="names" hidden></aside>
 </div>
-
+ 
 <!-- Dialog: neue Klasse -->
 <div id="modal" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-label="Neue Klasse anlegen">
@@ -158,7 +167,7 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px s
     </div>
     <div class="mbody">
       <div id="mImgs" class="mimgs">
-        <p class="hint">Wähle ein oder mehrere Bilder. Ziehe dann mit Maus oder Finger ein Rechteck um jedes Gesicht und tippe den Namen in das Feld, das daneben erscheint. Mit dem Schalter oben („Markieren/Scrollen“) kannst du auf Touch-Geräten zwischen Zeichnen und Blättern wechseln.</p>
+        <p class="hint">Wähle ein oder mehrere Bilder. Ziehe dann mit Maus oder Finger ein Rechteck um jedes Gesicht und tippe den Namen in das Feld, das daneben erscheint. Mit dem Schalter oben („Markieren/Scrollen“) kannst du auf Touch-Geräten zwischen Zeichnen und Blättern wechseln. Über „Zuschneiden“ am Bild kannst du es vorher beschneiden.</p>
       </div>
       <div id="mList" class="mlist"></div>
     </div>
@@ -169,11 +178,11 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px s
     </div>
   </div>
 </div>
-
+ 
 <script>
 (() => {
 'use strict';
-
+ 
 /* ---------- Hilfsfunktionen ---------- */
 const $ = s => document.querySelector(s);
 function h(tag, attrs, ...kids) {
@@ -200,7 +209,7 @@ function shuffle(a) {
   return a;
 }
 const byName = (a, b) => a.localeCompare(b, 'de', { numeric: true });
-
+ 
 /* ---------- Datenbank (IndexedDB) ---------- */
 let db = null;
 function openDB() {
@@ -224,16 +233,16 @@ function tx(storeName, mode, fn) {
     t.onabort = () => rej(t.error || new Error('Abbruch'));
   });
 }
-
+ 
 /* ---------- Zustand ---------- */
 let classes = [];
 let cur = null;      // { cls, imgs:[HTMLImageElement], stats:{classId,data}, lastId }
 let q = null;        // aktuelle Frage { stu, done }
 let mode = parseInt(store.get('mode', '1'), 10) || 1;
 let selToken = 0;
-
+ 
 const sel = $('#classSel'), main = $('#main'), listChk = $('#listChk');
-
+ 
 /* ---------- Bildausschnitt zeichnen ---------- */
 function cropCanvas(img, s, maxPx) {
   const iw = img.naturalWidth, ih = img.naturalHeight;
@@ -247,7 +256,14 @@ function cropCanvas(img, s, maxPx) {
   c.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
   return c;
 }
-
+ 
+/* Gesicht für die Fragen (optional zufällig horizontal gespiegelt) */
+function faceCanvas(stu) {
+  const c = cropCanvas(cur.imgs[stu.img], stu, 200);
+  if ($('#mirrorChk').checked && Math.random() < 0.5) c.style.transform = 'scaleX(-1)';
+  return c;
+}
+ 
 /* ---------- Klassenauswahl ---------- */
 function fillSelect(selectedId) {
   sel.replaceChildren();
@@ -262,7 +278,7 @@ function fillSelect(selectedId) {
   }
   $('#delBtn').disabled = !classes.length;
 }
-
+ 
 function loadImg(src) {
   return new Promise((res, rej) => {
     const i = new Image();
@@ -271,7 +287,7 @@ function loadImg(src) {
     i.src = src;
   });
 }
-
+ 
 async function selectClass(id) {
   const cls = classes.find(c => c.id === id);
   const token = ++selToken;
@@ -292,7 +308,7 @@ async function selectClass(id) {
   chrome();
   next();
 }
-
+ 
 function chrome() {
   listChk.disabled = !cur;
   if (!cur) listChk.checked = false;
@@ -301,12 +317,12 @@ function chrome() {
   updateStats();
   renderNames();
 }
-
+ 
 function renderEmpty() {
   main.replaceChildren(h('div', { class: 'empty' },
     classes.length ? 'Wähle oben eine Klasse aus.' : 'Noch keine Klasse vorhanden. Lege mit dem Plus-Button oben eine Klasse an.'));
 }
-
+ 
 function renderNames() {
   const on = cur && listChk.checked;
   const box = $('#names');
@@ -315,7 +331,7 @@ function renderNames() {
   const list = cur.cls.students.map(s => s.name).sort(byName);
   box.replaceChildren(h('h3', {}, `Namen (${list.length})`), h('ul', {}, list.map(n => h('li', {}, n))));
 }
-
+ 
 /* ---------- Statistik & Gewichtung ---------- */
 /* QUEUE START */
 const GAP = 3;   // so viele andere Karten liegen mindestens zwischen zwei Auftritten desselben Namens
@@ -371,7 +387,7 @@ function scheduleRepeat(stu) {
   q.splice(Math.min(p, q.length), 0, stu);
 }
 /* QUEUE END */
-
+ 
 function record(stu, ok) {
   const d = cur.stats.data;
   const e = d[stu.id] || (d[stu.id] = { n: 0, f: 0 });
@@ -380,7 +396,7 @@ function record(stu, ok) {
   tx('stats', 'readwrite', s => s.put(cur.stats)).catch(() => {});
   if (!ok) scheduleRepeat(stu);
 }
-
+ 
 function updateStats() {
   if (!cur) return;
   const d = cur.stats.data;
@@ -395,11 +411,11 @@ function updateStats() {
   }
   $('#statText').textContent = txt;
 }
-
+ 
 /* ---------- Fragen ---------- */
 let autoTimer = null;
 function cancelAuto() { clearTimeout(autoTimer); autoTimer = null; }
-
+ 
 function next() {
   cancelAuto();
   if (!cur) { renderEmpty(); return; }
@@ -410,17 +426,35 @@ function next() {
   else if (mode === 2) renderM2();
   else renderM3();
 }
-
+ 
+/* Großer grüner Haken als zentriertes Overlay, blendet von selbst wieder aus */
+function flashCheck() {
+  document.querySelectorAll('.checkflash').forEach(e => e.remove());
+  const el = h('div', { class: 'checkflash', 'aria-hidden': 'true' });
+  el.innerHTML = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#1e9e57"/>' +
+    '<path d="M27 52 L43 68 L74 34" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  el.addEventListener('animationend', () => el.remove());
+  document.body.append(el);
+  setTimeout(() => el.remove(), 1500);
+}
+ 
 function finish(ok, msg, fb, nextBtn) {
+  record(q.stu, ok);
+  updateStats();
+  const auto = $('#autoChk').checked;
+  if (ok && auto && mode !== 3) {   // Modus 1 und 2: sofort weiter, nur Haken zeigen
+    flashCheck();
+    next();
+    return;
+  }
   fb.textContent = msg;
   fb.className = 'fb ' + (ok ? 'ok' : 'bad');
   nextBtn.hidden = false;
+  nextBtn.classList.remove('inv');
   nextBtn.focus({ preventScroll: true });
-  record(q.stu, ok);
-  updateStats();
-  if (ok && $('#autoChk').checked) autoTimer = setTimeout(next, 750);
+  if (ok && auto) autoTimer = setTimeout(next, 750);   // Modus 3 unverändert
 }
-
+ 
 /* Modus 1: Gesicht, Multiple Choice */
 function renderM1() {
   const stu = q.stu;
@@ -450,10 +484,10 @@ function renderM1() {
   wrap.append(...btns);
   main.replaceChildren(h('div', { class: 'stage' },
     h('div', { class: 'q' }, 'Wie heißt diese Person?'),
-    h('div', { class: 'face' }, cropCanvas(cur.imgs[stu.img], stu, 200)),
+    h('div', { class: 'face' }, faceCanvas(stu)),
     wrap, fb, nextBtn));
 }
-
+ 
 /* Modus 2: Gesicht, Eintippen mit Autocomplete */
 function renderM2() {
   const stu = q.stu;
@@ -466,7 +500,7 @@ function renderM2() {
   const fb = h('div', { class: 'fb' });
   const nextBtn = h('button', { class: 'btn primary big', hidden: true, onclick: next }, 'Weiter');
   let items = [], hi = -1;
-
+ 
   function highlight(i, scroll = true) {
     hi = i;
     [...sugg.children].forEach((b, k) => b.classList.toggle('on', k === hi));
@@ -506,22 +540,23 @@ function renderM2() {
     else if (e.key === 'Escape') { sugg.hidden = true; }
   });
   check.addEventListener('click', () => submit(input.value));
-
+ 
   main.replaceChildren(h('div', { class: 'stage' },
     h('div', { class: 'q' }, 'Wie heißt diese Person?'),
     h('div', { class: 'row2' },
-      h('div', { class: 'face' }, cropCanvas(cur.imgs[stu.img], stu, 200)),
+      h('div', { class: 'face' }, faceCanvas(stu)),
       h('div', { class: 'col2' }, h('div', { class: 'inrow' }, input, check), sugg, fb, nextBtn))));
   input.focus();
 }
-
+ 
 /* Modus 3: Name vorgegeben, Person im Bild anklicken */
 function renderM3() {
   const stu = q.stu;
   const fb = h('span', { class: 'fb' });
-  const nextBtn = h('button', { class: 'btn primary', hidden: true, onclick: next }, 'Weiter');
-  const bar = h('div', { class: 'prompt' }, h('span', { class: 'ask' }, 'Wo ist ', h('b', {}, stu.name), '?'), fb, nextBtn);
-
+  // Button bleibt (unsichtbar) im Layout, damit die Leiste beim Einblenden nicht springt
+  const nextBtn = h('button', { class: 'btn primary inv', onclick: next }, 'Weiter');
+  const bar = h('div', { class: 'prompt' }, h('span', { class: 'ask' }, 'Wo ist ', h('b', {}, stu.name), '?'), nextBtn, fb);
+ 
   function mark(s, cls) {
     const m = h('div', {
       class: 'mark ' + cls,
@@ -567,17 +602,17 @@ function renderM3() {
   main.replaceChildren(h('div', { class: 'stage wide' }, bar, ...wraps));
   window.scrollTo({ top: 0 });
 }
-
+ 
 /* ---------- Dialog: neue Klasse ---------- */
 const modal = $('#modal'), mImgs = $('#mImgs'), mList = $('#mList'), mMsg = $('#mMsg');
 let M = null;
-
+ 
 function openModal() {
   M = { images: [], studs: [], counter: 0, scrollMode: false, busy: false };
   $('#mName').value = '';
   mImgs.classList.remove('scrollmode');
   mImgs.replaceChildren(h('p', { class: 'hint' },
-    'Wähle ein oder mehrere Bilder. Ziehe dann mit Maus oder Finger ein Rechteck um jedes Gesicht und tippe den Namen in das Feld, das daneben erscheint. Mit dem Schalter oben („Markieren/Scrollen“) kannst du auf Touch-Geräten zwischen Zeichnen und Blättern wechseln.'));
+    'Wähle ein oder mehrere Bilder. Ziehe dann mit Maus oder Finger ein Rechteck um jedes Gesicht und tippe den Namen in das Feld, das daneben erscheint. Mit dem Schalter oben („Markieren/Scrollen“) kannst du auf Touch-Geräten zwischen Zeichnen und Blättern wechseln. Über „Zuschneiden“ am Bild kannst du es vorher beschneiden.'));
   mList.replaceChildren();
   mMsg.textContent = '';
   $('#mMode').textContent = '✏️ Markieren';
@@ -592,7 +627,7 @@ function closeModal(ask) {
   document.body.style.overflow = '';
   M = null;
 }
-
+ 
 async function processFile(file) {
   const url = URL.createObjectURL(file);
   try {
@@ -604,7 +639,7 @@ async function processFile(file) {
     return c.toDataURL('image/jpeg', 0.88);
   } finally { URL.revokeObjectURL(url); }
 }
-
+ 
 async function addFiles(files) {
   if (!M) return;
   mMsg.textContent = 'Bilder werden verarbeitet …';
@@ -617,34 +652,98 @@ async function addFiles(files) {
   }
   mMsg.textContent = '';
 }
-
+ 
 function addImageBlock(dataUrl) {
   if (!M.images.length) mImgs.replaceChildren();
   const imgEl = h('img', { src: dataUrl, alt: '', draggable: 'false' });
   const wrap = h('div', { class: 'imgwrap' }, imgEl);
-  const obj = { id: uid(), dataUrl, el: imgEl, wrap };
+  const obj = { id: uid(), dataUrl, el: imgEl, wrap, cropping: false, crop: null, cropEl: null };
   M.images.push(obj);
+  const small = 'min-height:36px;padding:4px 10px;font-size:14px';
+  const apply = h('button', { class: 'btn primary', type: 'button', style: small, disabled: true, onclick: () => applyCrop(obj) }, 'Zuschnitt anwenden');
+  const normal = h('span', { class: 'btns' },
+    h('button', { class: 'btn', type: 'button', style: small, onclick: () => startCrop(obj) }, '✂️ Zuschneiden'),
+    h('button', { class: 'btn', type: 'button', style: small, onclick: () => removeImage(obj, block) }, 'Bild entfernen'));
+  const cropBar = h('span', { class: 'btns', hidden: true },
+    h('span', {}, 'Rahmen aufziehen …'), apply,
+    h('button', { class: 'btn', type: 'button', style: small, onclick: () => endCrop(obj) }, 'Abbrechen'));
+  obj.ui = { normal, cropBar, apply };
   const block = h('div', { class: 'mimg' },
-    h('div', { class: 'mimg-head' },
-      h('span', {}, 'Bild ' + M.images.length),
-      h('button', { class: 'btn', type: 'button', style: 'min-height:36px;padding:4px 10px;font-size:14px', onclick: () => removeImage(obj, block) }, 'Bild entfernen')),
+    h('div', { class: 'mimg-head' }, h('span', {}, 'Bild ' + M.images.length), normal, cropBar),
     wrap);
   mImgs.append(block);
   setupDraw(wrap, obj);
 }
-
+ 
+function setScrollMode(on) {
+  M.scrollMode = on;
+  mImgs.classList.toggle('scrollmode', on);
+  $('#mMode').textContent = on ? '✋ Scrollen' : '✏️ Markieren';
+}
+ 
+function startCrop(obj) {
+  M.images.forEach(o => { if (o !== obj && o.cropping) endCrop(o); });
+  setScrollMode(false);
+  obj.cropping = true;
+  obj.wrap.classList.add('cropping');
+  obj.ui.normal.hidden = true;
+  obj.ui.cropBar.hidden = false;
+  obj.ui.apply.disabled = true;
+}
+ 
+function endCrop(obj) {
+  obj.cropping = false;
+  obj.crop = null;
+  if (obj.cropEl) { obj.cropEl.remove(); obj.cropEl = null; }
+  obj.wrap.classList.remove('cropping');
+  obj.ui.normal.hidden = false;
+  obj.ui.cropBar.hidden = true;
+}
+ 
+async function applyCrop(obj) {
+  const c = obj.crop;
+  if (!c) return;
+  const iw = obj.el.naturalWidth, ih = obj.el.naturalHeight;
+  const sx = Math.round(c.x * iw), sy = Math.round(c.y * ih);
+  const sw = Math.max(1, Math.round(c.w * iw)), sh = Math.max(1, Math.round(c.h * ih));
+  // vorhandene Markierungen auf den neuen Ausschnitt umrechnen
+  const t = M.studs.filter(s => s.imgId === obj.id)
+    .map(s => ({ s, x: (s.x - c.x) / c.w, y: (s.y - c.y) / c.h, w: s.w / c.w, h: s.h / c.h }));
+  const kept = t.filter(o => o.x >= -0.005 && o.y >= -0.005 && o.x + o.w <= 1.005 && o.y + o.h <= 1.005);
+  const lost = t.length - kept.length;
+  if (lost && !confirm(`${lost} Markierung(en) liegen ganz oder teilweise außerhalb des Ausschnitts und werden entfernt. Fortfahren?`)) return;
+  const cv = document.createElement('canvas');
+  cv.width = sw; cv.height = sh;
+  cv.getContext('2d').drawImage(obj.el, sx, sy, sw, sh, 0, 0, sw, sh);
+  const url = cv.toDataURL('image/jpeg', 0.9);
+  let img;
+  try { img = await loadImg(url); } catch (e) { mMsg.textContent = 'Zuschneiden fehlgeschlagen.'; return; }
+  if (!M || !M.images.includes(obj)) return;
+  t.filter(o => !kept.includes(o)).forEach(o => removeStudent(o.s));
+  const cl = v => Math.max(0, Math.min(1, v));
+  kept.forEach(o => {
+    const s = o.s;
+    s.x = cl(o.x); s.y = cl(o.y); s.w = Math.min(o.w, 1 - s.x); s.h = Math.min(o.h, 1 - s.y);
+    Object.assign(s.rectEl.style, { left: s.x * 100 + '%', top: s.y * 100 + '%', width: s.w * 100 + '%', height: s.h * 100 + '%' });
+    s.row.replaceChild(cropCanvas(img, s, 44), s.row.firstChild);
+  });
+  obj.dataUrl = url;
+  obj.el.src = url;
+  endCrop(obj);
+}
+ 
 function removeImage(obj, block) {
   M.studs.filter(s => s.imgId === obj.id).forEach(removeStudent);
   M.images = M.images.filter(i => i !== obj);
   block.remove();
   if (!M.images.length) mImgs.append(h('p', { class: 'hint' }, 'Noch kein Bild gewählt.'));
 }
-
+ 
 function removeStudent(s) {
   s.rectEl.remove(); s.row.remove();
   M.studs = M.studs.filter(x => x !== s);
 }
-
+ 
 function setupDraw(wrap, obj) {
   let drag = null;
   const clamp = v => Math.max(0, Math.min(1, v));
@@ -659,7 +758,11 @@ function setupDraw(wrap, obj) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
     const r = wrap.getBoundingClientRect(), p = pt(e, r);
-    drag = { id: e.pointerId, x0: p.x, y0: p.y, x1: p.x, y1: p.y, el: h('div', { class: 'rect tmp' }) };
+    if (obj.cropping && obj.cropEl) {   // neuer Rahmen ersetzt den alten
+      obj.cropEl.remove(); obj.cropEl = null; obj.crop = null; obj.ui.apply.disabled = true;
+    }
+    drag = { id: e.pointerId, x0: p.x, y0: p.y, x1: p.x, y1: p.y, crop: obj.cropping,
+      el: h('div', { class: obj.cropping ? 'rect crop' : 'rect tmp' }) };
     wrap.append(drag.el);
     place(drag.el, drag);
     try { wrap.setPointerCapture(e.pointerId); } catch (_) {}
@@ -676,12 +779,19 @@ function setupDraw(wrap, obj) {
     const r = wrap.getBoundingClientRect();
     const w = Math.abs(d.x1 - d.x0), hh = Math.abs(d.y1 - d.y0);
     if (cancel || w * r.width < 14 || hh * r.height < 14) { d.el.remove(); return; }
-    createStudent(obj, d.el, Math.min(d.x0, d.x1), Math.min(d.y0, d.y1), w, hh);
+    const x = Math.min(d.x0, d.x1), y = Math.min(d.y0, d.y1);
+    if (d.crop) {
+      obj.cropEl = d.el;
+      obj.crop = { x, y, w, h: hh };
+      obj.ui.apply.disabled = false;
+      return;
+    }
+    createStudent(obj, d.el, x, y, w, hh);
   };
   wrap.addEventListener('pointerup', e => end(e, false));
   wrap.addEventListener('pointercancel', e => end(e, true));
 }
-
+ 
 function createStudent(obj, rectEl, x, y, w, hh) {
   const idx = ++M.counter;
   const color = `hsl(${(idx * 47) % 360} 78% 42%)`;
@@ -690,7 +800,7 @@ function createStudent(obj, rectEl, x, y, w, hh) {
   rectEl.style.setProperty('--c', color);
   const lab = h('span', { class: 'lab' }, s.name);
   rectEl.append(lab);
-
+ 
   const input = h('input', {
     type: 'text', value: s.name, autocomplete: 'off', autocapitalize: 'words', autocorrect: 'off',
     spellcheck: 'false', enterkeyhint: 'done', 'aria-label': 'Name für ' + s.name
@@ -703,7 +813,7 @@ function createStudent(obj, rectEl, x, y, w, hh) {
   input.addEventListener('focus', () => { M.studs.forEach(o => o.rectEl.classList.toggle('active', o === s)); });
   input.addEventListener('blur', () => rectEl.classList.remove('active'));
   input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); input.blur(); } });
-
+ 
   M.studs.push(s);
   mList.append(row);
   input.focus();
@@ -711,7 +821,7 @@ function createStudent(obj, rectEl, x, y, w, hh) {
   try { input.setSelectionRange(0, input.value.length); } catch (_) {}
   row.scrollIntoView({ block: 'nearest' });
 }
-
+ 
 async function saveClass() {
   if (!M || M.busy) return;
   const name = $('#mName').value.trim();
@@ -739,28 +849,26 @@ async function saveClass() {
   fillSelect(cls.id);
   selectClass(cls.id);
 }
-
+ 
 /* ---------- Events ---------- */
 $('#addBtn').addEventListener('click', openModal);
 $('#mCancel').addEventListener('click', () => closeModal(true));
 $('#mSave').addEventListener('click', saveClass);
 $('#mFiles').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; addFiles(f); });
-$('#mMode').addEventListener('click', () => {
-  M.scrollMode = !M.scrollMode;
-  mImgs.classList.toggle('scrollmode', M.scrollMode);
-  $('#mMode').textContent = M.scrollMode ? '✋ Scrollen' : '✏️ Markieren';
-});
+$('#mMode').addEventListener('click', () => setScrollMode(!M.scrollMode));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeModal(true); });
-
+ 
 sel.addEventListener('change', () => selectClass(sel.value));
 listChk.addEventListener('change', renderNames);
-
+ 
+$('#mirrorChk').checked = store.get('mirror', '0') === '1';
+$('#mirrorChk').addEventListener('change', e => store.set('mirror', e.target.checked ? '1' : '0'));
 $('#autoChk').checked = store.get('auto', '0') === '1';
 $('#autoChk').addEventListener('change', e => {
   store.set('auto', e.target.checked ? '1' : '0');
   if (!e.target.checked) cancelAuto();
 });
-
+ 
 $('#delBtn').addEventListener('click', async () => {
   if (!cur) return;
   if (!confirm(`Klasse „${cur.cls.name}“ wirklich löschen? Bilder und Statistik gehen verloren.`)) return;
@@ -774,14 +882,14 @@ $('#delBtn').addEventListener('click', async () => {
   fillSelect(first && first.id);
   selectClass(first ? first.id : null);
 });
-
+ 
 $('#resetBtn').addEventListener('click', () => {
   if (!cur || !confirm('Statistik dieser Klasse zurücksetzen?')) return;
   cur.stats.data = {};
   tx('stats', 'readwrite', s => s.put(cur.stats)).catch(() => {});
   updateStats();
 });
-
+ 
 $('#modes').addEventListener('click', e => {
   const b = e.target.closest('.seg');
   if (!b) return;
@@ -790,7 +898,7 @@ $('#modes').addEventListener('click', e => {
   $('#modes').querySelectorAll('.seg').forEach(x => x.classList.toggle('active', x === b));
   if (cur) next();
 });
-
+ 
 /* ---------- Start ---------- */
 (async function init() {
   try {
@@ -813,3 +921,4 @@ $('#modes').addEventListener('click', e => {
 </script>
 </body>
 </html>
+ 
