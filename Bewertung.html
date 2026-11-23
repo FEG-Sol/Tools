@@ -70,6 +70,10 @@
             min-height: 70px;
             position: relative;
             gap: 4px;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
         }
         .student-btn:hover {
             background-color: #e9ecef;
@@ -84,25 +88,75 @@
             display: none;
             font-size: 12px;
             color: #666;
-            /*border-top: 1px solid #ddd;*/
             padding-top: 4px;
             margin-top: auto;
+            width: 100%;
         }
         .show-stats .student-stats {
+            display: block;
+        }
+
+        /* Mini-Säulendiagramm */
+        .stat-chart {
             display: flex;
-            gap: 8px;
+            align-items: flex-end;
+            gap: 4px;
         }
-        .stat-box {
-            border: 1px solid #ddd;
-            padding: 2px 6px;
-            border-radius: 4px;
-            background: white;
+        .stat-col {
+            flex: 1 1 0;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1px;
         }
+        .stat-count {
+            font-size: 11px;
+            line-height: 1.1;
+            color: #333;
+            font-weight: 600;
+        }
+        .stat-bar-wrap {
+            width: 100%;
+            height: 34px;
+            display: flex;
+            align-items: flex-end;
+            border-bottom: 1px solid #ccc;
+        }
+        .stat-bar {
+            width: 100%;
+            background: #007AFF;
+            border-radius: 3px 3px 0 0;
+            min-height: 0;
+        }
+        .stat-label {
+            font-size: 12px;
+            line-height: 1.2;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            text-align: center;
+        }
+
         .current-rating {
             position: absolute;
             right: 8px;
             top: 8px;
             font-size: 20px;
+        }
+        .current-rating.text {
+            position: static;
+            align-self: flex-start;
+            font-size: 12px;
+            background: #e7f1ff;
+            color: #0056b3;
+            border-radius: 10px;
+            padding: 1px 8px;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
         textarea {
             width: 100%;
@@ -135,8 +189,6 @@
         }
         .control-panel {
             margin: 10px 5px;
-            /*border-top: 1px solid #ddd;
-            border-bottom: 1px solid #ddd;*/
         }
 
 		#editStudentsDialog,#newClassDialog {
@@ -187,6 +239,56 @@
 		    margin-top: 5px;
 		}
 
+		/* Skala-Editor */
+		.scale-editor {
+		    margin: 5px 0 10px 0;
+		}
+		.scale-row {
+		    display: flex;
+		    align-items: center;
+		    gap: 6px;
+		    margin: 4px 0;
+		}
+		.scale-num {
+		    width: 20px;
+		    text-align: right;
+		    color: #666;
+		    font-size: 14px;
+		}
+		#newClassDialog .scale-row input[type="text"],
+		#editStudentsDialog .scale-row input[type="text"] {
+		    box-sizing: border-box;
+		    width: auto;
+		    flex: 1;
+		    min-width: 0;
+		    margin-bottom: 0;
+		    padding: 6px 10px;
+		    border: 1px solid #ddd;
+		    border-radius: 4px;
+		    font-size: 14px;
+		}
+		.scale-hint {
+		    font-size: 12px;
+		    color: #666;
+		    margin: 0 0 6px 0;
+		}
+		.scale-add {
+		    background: none;
+		    border: 1px dashed #007AFF;
+		    color: #007AFF;
+		    border-radius: 4px;
+		    padding: 5px 12px;
+		    cursor: pointer;
+		    font-size: 14px;
+		    margin: 4px 0 0 26px;
+		}
+		.scale-add:hover {
+		    background: #e7f1ff;
+		}
+		.scale-section {
+		    margin-bottom: 15px;
+		}
+
 		.student-list {
 		    max-height: 250px;
 		    overflow-y: auto;
@@ -222,9 +324,13 @@
 		    border-radius: 4px;
 		}
 
-		.delete-student:hover {
+		.delete-student:hover:not(:disabled) {
 		    background-color: #dc3545;
 		    color: white;
+		}
+		.delete-student:disabled {
+		    opacity: 0.3;
+		    cursor: default;
 		}
 
 		.add-student-form {
@@ -300,6 +406,84 @@
 		}
 
 
+        .press-hint {
+            margin: 0 0 4px 0;
+            font-size: 12px;
+            color: #777;
+        }
+
+        /* Auswahl-Overlay beim Gedrückthalten */
+        .rating-overlay {
+            position: fixed;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            pointer-events: none;
+            max-width: calc(100vw - 16px);
+        }
+        .rating-overlay-name {
+            font-size: 12px;
+            background: rgba(0,0,0,0.75);
+            color: white;
+            padding: 2px 10px;
+            border-radius: 10px;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .rating-strip {
+            display: flex;
+            gap: 0;
+            padding: 0;
+            overflow: hidden;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.3);
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        .rating-item {
+            flex: 0 1 auto;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            transition: background-color 0.08s;
+            position: relative;
+        }
+        .rating-item.emoji {
+            font-size: 26px;
+            width: 46px;
+            height: 46px;
+        }
+        .rating-item.text {
+            font-size: 15px;
+            padding: 12px 14px;
+            max-width: 140px;
+        }
+        .rating-item.none {
+            color: #999;
+            font-weight: bold;
+        }
+        .rating-item.current::after {
+            content: "";
+            position: absolute;
+            bottom: 3px;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #007AFF;
+        }
+        .rating-item.active {
+            background: #d9d9de;
+        }
+
         @media (max-width: 768px) {
             .student-grid {
                 grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
@@ -333,6 +517,9 @@
             <h3>Neue Klasse erstellen</h3>
             <input type="text" id="newClassName" placeholder="Klassenname">
             <textarea id="studentsList" placeholder="Schülernamen (einer pro Zeile)"></textarea>
+            <h3>Bewertungsskala</h3>
+            <p class="scale-hint">Stufe 1 ist die niedrigste. Ein Klick auf einen Schüler wechselt der Reihe nach durch die Stufen.</p>
+            <div id="newScaleEditor" class="scale-editor"></div>
             <button class="btn" onclick="createNewClass()">Erstellen</button>
             <button class="btn" onclick="hideNewClassDialog()">Abbrechen</button>
         </div>
@@ -347,10 +534,15 @@
 		    <div class="student-list" id="studentList">
 		        <!-- Wird dynamisch gefüllt -->
 		    </div>
+		    <div class="scale-section">
+		        <h3>Bewertungsskala</h3>
+		        <div id="editScaleEditor" class="scale-editor"></div>
+		    </div>
 		    <button class="btn" onclick="hideEditStudentsDialog()">Fertig</button>
 		</div>
 
         <div id="controlPanel" class="control-panel hidden">
+            <p class="press-hint">Kurz tippen = nächste Stufe · Gedrückt halten, ziehen und loslassen = Stufe direkt wählen (außerhalb der Leiste loslassen = abbrechen)</p>
 			<div class="toggle-container">
 			    <label class="toggle-label">
 			        <input type="checkbox" id="toggleStats" onchange="toggleStats()" />
@@ -373,6 +565,8 @@
     </div>
 
     <script>
+        const DEFAULT_SCALE = ['🙂', '🤩'];
+
         // Application state (kept in memory while app runs)
         let state = {
             classes: {},
@@ -380,6 +574,9 @@
             showStats: false,
             currentSession: null
         };
+
+        // Skala für die gerade im Dialog "Neue Klasse" bearbeitete Klasse
+        let newScale = DEFAULT_SCALE.slice();
 
         // ----------------------
         // IndexedDB helper
@@ -449,30 +646,174 @@
         }
 
         // ----------------------
+        // Skala / Datenmodell
+        // ----------------------
+        // Klasse: { students, scale: ['🙂','🤩',...], ratings: {name: [count je Stufe]}, dailyRatings: {session: {name: Stufe 1..n}} }
+
+        function levelLabel(classData, i) {
+            const l = (classData.scale[i] || '').trim();
+            return l || String(i + 1);
+        }
+
+        function escapeHtml(s) {
+            return String(s).replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        // Stellt sicher, dass counts ein Array in passender Länge ist
+        // (wandelt auch das alte Format {ok, good} um).
+        function getCounts(classData, student) {
+            let c = classData.ratings[student];
+            if (!Array.isArray(c)) {
+                c = c && typeof c === 'object' ? [c.ok || 0, c.good || 0] : [];
+            }
+            while (c.length < classData.scale.length) c.push(0);
+            if (c.length > classData.scale.length) c.length = classData.scale.length;
+            classData.ratings[student] = c;
+            return c;
+        }
+
+        function normalizeState() {
+            if (!state.classes) state.classes = {};
+            Object.values(state.classes).forEach(classData => {
+                if (!Array.isArray(classData.scale) || classData.scale.length < 1) {
+                    classData.scale = DEFAULT_SCALE.slice();
+                }
+                if (!classData.ratings) classData.ratings = {};
+                if (!classData.dailyRatings) classData.dailyRatings = {};
+                (classData.students || []).forEach(s => getCounts(classData, s));
+            });
+        }
+
+        // ----------------------
         // State load/save (now async)
         // ----------------------
         async function loadState() {
             const saved = await getStoredState();
             if (saved) {
                 try {
-                    // saved might be stored as object already, or as JSON string
                     state = typeof saved === 'string' ? JSON.parse(saved) : saved;
                 } catch (e) {
                     console.error('Fehler beim Parsen des gespeicherten Zustands', e);
                 }
             }
+            normalizeState();
             if (!state.currentSession) {
                 state.currentSession = getCurrentDay();
             }
         }
 
         async function saveState() {
-            // store plain object (avoid functions)
             await putStoredState(state);
         }
 
         // ----------------------
-        // UI / App logic (mostly unchanged; calls to saveState() are async but we don't await everywhere)
+        // Skala-Editor (wiederverwendbar)
+        // ----------------------
+        function renderScaleEditor(containerId, scale, handlers) {
+            const c = document.getElementById(containerId);
+            c.innerHTML = '';
+
+            scale.forEach((label, i) => {
+                const row = document.createElement('div');
+                row.className = 'scale-row';
+
+                const num = document.createElement('span');
+                num.className = 'scale-num';
+                num.textContent = i + 1;
+
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.value = label;
+                input.maxLength = 30;
+                input.placeholder = 'Beschriftung (z. B. 🙂 oder "gut")';
+                input.oninput = () => handlers.onRename(i, input.value);
+
+                const del = document.createElement('button');
+                del.className = 'delete-student';
+                del.textContent = '×';
+                del.title = 'Stufe entfernen';
+                del.disabled = scale.length <= 1;
+                del.onclick = () => handlers.onRemove(i);
+
+                row.appendChild(num);
+                row.appendChild(input);
+                row.appendChild(del);
+                c.appendChild(row);
+            });
+
+            const add = document.createElement('button');
+            add.className = 'scale-add';
+            add.textContent = '+ Stufe hinzufügen';
+            add.onclick = () => handlers.onAdd();
+            c.appendChild(add);
+        }
+
+        // --- Neue Klasse ---
+        function renderNewScaleEditor() {
+            renderScaleEditor('newScaleEditor', newScale, {
+                onRename: (i, v) => { newScale[i] = v; },
+                onAdd: () => { newScale.push(''); renderNewScaleEditor(); focusLastScaleInput('newScaleEditor'); },
+                onRemove: (i) => { if (newScale.length > 1) { newScale.splice(i, 1); renderNewScaleEditor(); } }
+            });
+        }
+
+        function focusLastScaleInput(containerId) {
+            const inputs = document.querySelectorAll('#' + containerId + ' input');
+            if (inputs.length) inputs[inputs.length - 1].focus();
+        }
+
+        // --- Bestehende Klasse bearbeiten ---
+        function renderEditScaleEditor() {
+            if (!state.currentClass) return;
+            const classData = state.classes[state.currentClass];
+            renderScaleEditor('editScaleEditor', classData.scale, {
+                onRename: (i, v) => {
+                    classData.scale[i] = v;
+                    saveState().catch(()=>{});
+                    updateStudentGrid();
+                },
+                onAdd: () => {
+                    classData.scale.push('Stufe ' + (classData.scale.length + 1));
+                    classData.students.forEach(s => getCounts(classData, s));
+                    saveState().catch(()=>{});
+                    renderEditScaleEditor();
+                    updateStudentGrid();
+                },
+                onRemove: (i) => removeLevel(i)
+            });
+        }
+
+        function removeLevel(i) {
+            const classData = state.classes[state.currentClass];
+            if (classData.scale.length <= 1) return;
+            const name = levelLabel(classData, i);
+            if (!confirm(`Stufe "${name}" wirklich entfernen? Die bisher gezählten Bewertungen dieser Stufe gehen verloren.`)) return;
+
+            classData.scale.splice(i, 1);
+
+            // Zähler entfernen
+            Object.keys(classData.ratings).forEach(s => {
+                const c = classData.ratings[s];
+                if (Array.isArray(c)) c.splice(i, 1);
+            });
+
+            // Tagesbewertungen anpassen
+            Object.values(classData.dailyRatings).forEach(day => {
+                Object.keys(day).forEach(s => {
+                    if (day[s] === i + 1) delete day[s];
+                    else if (day[s] > i + 1) day[s]--;
+                });
+            });
+
+            saveState().catch(()=>{});
+            renderEditScaleEditor();
+            updateStudentGrid();
+        }
+
+        // ----------------------
+        // UI / App logic
         // ----------------------
 
         function updateClassSelect() {
@@ -524,11 +865,10 @@
 
                 if (classData.dailyRatings[state.currentSession]) {
                     Object.entries(classData.dailyRatings[state.currentSession]).forEach(([student, rating]) => {
-                        if (!classData.ratings[student]) {
-                            classData.ratings[student] = { ok: 0, good: 0 };
+                        const counts = getCounts(classData, student);
+                        if (rating >= 1 && rating <= counts.length) {
+                            counts[rating - 1]++;
                         }
-                        if (rating === 1) classData.ratings[student].ok++;
-                        if (rating === 2) classData.ratings[student].good++;
                     });
                 }
 
@@ -540,6 +880,8 @@
         }
 
         function showNewClassDialog() {
+            newScale = DEFAULT_SCALE.slice();
+            renderNewScaleEditor();
             document.getElementById('newClassDialog').classList.remove('hidden');
         }
 
@@ -547,6 +889,7 @@
             document.getElementById('newClassDialog').classList.add('hidden');
             document.getElementById('newClassName').value = '';
             document.getElementById('studentsList').value = '';
+            newScale = DEFAULT_SCALE.slice();
         }
 
         function createNewClass() {
@@ -567,8 +910,15 @@
                 return;
             }
 
+            const scale = newScale.map(l => l.trim());
+            if (scale.length < 1 || scale.some(l => !l)) {
+                alert('Bitte geben Sie für jede Stufe der Skala eine Beschriftung ein (oder entfernen Sie leere Stufen).');
+                return;
+            }
+
             state.classes[className] = {
                 students: students.sort(),
+                scale: scale,
                 ratings: {},
                 dailyRatings: {}
             };
@@ -599,7 +949,7 @@
                 classData.ratings = {};
                 classData.dailyRatings = {};
                 classData.students.forEach(student => {
-                    classData.ratings[student] = { ok: 0, good: 0 };
+                    classData.ratings[student] = classData.scale.map(() => 0);
                 });
                 saveState().catch(()=>{});
                 updateStudentGrid();
@@ -612,6 +962,15 @@
             saveState().catch(()=>{});
             updateClassSelect();
             updateStudentGrid();
+            // Falls der Bearbeiten-Dialog offen ist, auf die neue Klasse umstellen
+            if (!document.getElementById('editStudentsDialog').classList.contains('hidden')) {
+                if (state.currentClass) {
+                    updateStudentList();
+                    renderEditScaleEditor();
+                } else {
+                    hideEditStudentsDialog();
+                }
+            }
         }
 
         function getCurrentDay() {
@@ -647,31 +1006,43 @@
                 classData.dailyRatings[state.currentSession] = {};
             }
 
+            // Größte Anzahl in der Klasse (Skalierung der Säulen)
+            let maxCount = 1;
             classData.students.forEach(student => {
-                // Initialize ratings if not exists
-                if (!classData.ratings[student]) {
-                    classData.ratings[student] = { ok: 0, good: 0 };
-                }
+                getCounts(classData, student).forEach(n => { if (n > maxCount) maxCount = n; });
+            });
+
+            classData.students.forEach(student => {
+                const counts = getCounts(classData, student);
 
                 const button = document.createElement('button');
                 button.className = 'student-btn';
 
                 const currentRating = classData.dailyRatings[state.currentSession][student] || 0;
-                const ratingEmoji = currentRating === 0 ? '' : 
-                                  currentRating === 1 ? '🙂' : '🤩';
+                const ratingLabel = currentRating === 0 ? '' : levelLabel(classData, currentRating - 1);
+                // Kurze Beschriftungen (Emoji, 1-2 Zeichen) oben rechts, längere als Etikett unter dem Namen
+                const isShort = [...ratingLabel].length <= 2;
 
-                const stats = classData.ratings[student];
+                let chartHtml = '';
+                if (state.showStats) {
+                    chartHtml = '<div class="stat-chart">' + counts.map((n, i) => {
+                        const label = escapeHtml(levelLabel(classData, i));
+                        const pct = n > 0 ? Math.max(6, Math.round(n / maxCount * 100)) : 0;
+                        return `<div class="stat-col" title="${label}: ${n}">
+                            <span class="stat-count">${n}</span>
+                            <div class="stat-bar-wrap"><div class="stat-bar" style="height:${pct}%"></div></div>
+                            <span class="stat-label">${label}</span>
+                        </div>`;
+                    }).join('') + '</div>';
+                }
 
                 button.innerHTML = `
-                    <div class="student-name">${student}</div>
-                    <div class="current-rating">${ratingEmoji}</div>
-                    <div class="student-stats">
-                        <span class="stat-box">${stats.ok}</span>
-                        <span class="stat-box">${stats.good}</span>
-                    </div>
+                    <div class="student-name">${escapeHtml(student)}</div>
+                    <div class="current-rating${isShort ? '' : ' text'}">${escapeHtml(ratingLabel)}</div>
+                    <div class="student-stats">${chartHtml}</div>
                 `;
 
-                button.onclick = () => toggleRating(student);
+                attachPressHandlers(button, student);
                 grid.appendChild(button);
             });
 
@@ -686,7 +1057,8 @@
             }
 
             const currentRating = classData.dailyRatings[state.currentSession][student] || 0;
-            const newRating = (currentRating + 1) % 3;
+            // 0 = keine Bewertung, 1..n = Stufen der Skala
+            const newRating = (currentRating + 1) % (classData.scale.length + 1);
 
             if (newRating === 0) {
                 delete classData.dailyRatings[state.currentSession][student];
@@ -698,9 +1070,201 @@
             updateStudentGrid();
         }
 
+		// Setzt die Tagesbewertung direkt: 0 = keine, 1..n = Stufe
+        function setRating(student, value) {
+            const classData = state.classes[state.currentClass];
+
+            if (!classData.dailyRatings[state.currentSession]) {
+                classData.dailyRatings[state.currentSession] = {};
+            }
+
+            if (value <= 0) {
+                delete classData.dailyRatings[state.currentSession][student];
+            } else {
+                classData.dailyRatings[state.currentSession][student] = value;
+            }
+
+            saveState().catch(()=>{});
+            updateStudentGrid();
+        }
+
+        // ----------------------
+        // Tippen = nächste Stufe, Halten + Ziehen = Direktwahl per Overlay
+        // ----------------------
+        const LONG_PRESS_MS = 350;
+        const MOVE_TOLERANCE = 10;   // px, ab hier gilt eine Bewegung vor dem Halten als Scrollen/Abbruch
+        const OVERLAY_GAP = 40;      // px Abstand zwischen Finger und Leiste
+        const HIT_MARGIN_Y = 24;     // px Toleranz oberhalb/unterhalb der Leiste
+        const HIT_MARGIN_X = 30;     // px Toleranz links/rechts der Leiste
+
+        function vibrate(ms) {
+            try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
+        }
+
+        function showRatingOverlay(student, x, y) {
+            const classData = state.classes[state.currentClass];
+            const day = classData.dailyRatings[state.currentSession] || {};
+            const current = day[student] || 0;
+            const labels = classData.scale.map((_, i) => levelLabel(classData, i));
+            const allShort = labels.every(l => [...l].length <= 2);
+
+            const wrap = document.createElement('div');
+            wrap.className = 'rating-overlay';
+
+            const name = document.createElement('div');
+            name.className = 'rating-overlay-name';
+            name.textContent = student;
+
+            const strip = document.createElement('div');
+            strip.className = 'rating-strip';
+
+            const items = ['–', ...labels].map((label, i) => {
+                const item = document.createElement('div');
+                item.className = 'rating-item ' + (allShort ? 'emoji' : 'text')
+                    + (i === 0 ? ' none' : '') + (i === current ? ' current' : '');
+                item.textContent = label;
+                item.title = i === 0 ? 'keine Bewertung' : label;
+                strip.appendChild(item);
+                return item;
+            });
+
+            wrap.appendChild(name);
+            wrap.appendChild(strip);
+            wrap.style.visibility = 'hidden';
+            document.body.appendChild(wrap);
+
+            // Positionieren: bevorzugt oberhalb des Fingers, sonst darunter; am Rand einrasten
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            const w = wrap.offsetWidth;
+            const h = wrap.offsetHeight;
+            let left = Math.min(Math.max(x - w / 2, 8), Math.max(8, vw - w - 8));
+            let top = y - OVERLAY_GAP - h;
+            if (top < 8) top = y + OVERLAY_GAP;
+            top = Math.min(Math.max(top, 8), Math.max(8, vh - h - 8));
+            wrap.style.left = left + 'px';
+            wrap.style.top = top + 'px';
+            wrap.style.visibility = 'visible';
+
+            let hover = null;
+
+            function setHover(idx) {
+                if (idx === hover) return;
+                if (hover !== null) items[hover].classList.remove('active');
+                hover = idx;
+                if (hover !== null) {
+                    items[hover].classList.add('active');
+                    vibrate(8);
+                }
+            }
+
+            return {
+                update(cx, cy) {
+                    const r = strip.getBoundingClientRect();
+                    if (cy < r.top - HIT_MARGIN_Y || cy > r.bottom + HIT_MARGIN_Y ||
+                        cx < r.left - HIT_MARGIN_X || cx > r.right + HIT_MARGIN_X) {
+                        setHover(null);
+                        return;
+                    }
+                    let best = 0, bestDist = Infinity;
+                    items.forEach((item, i) => {
+                        const ir = item.getBoundingClientRect();
+                        const dist = cx < ir.left ? ir.left - cx : (cx > ir.right ? cx - ir.right : 0);
+                        if (dist < bestDist) { bestDist = dist; best = i; }
+                    });
+                    setHover(best);
+                },
+                value() { return hover; },
+                destroy() { wrap.remove(); }
+            };
+        }
+
+        function attachPressHandlers(button, student) {
+            let timer = null;
+            let pointerId = null;
+            let startX = 0, startY = 0, lastX = 0, lastY = 0;
+            let longMode = false;
+            let moved = false;
+            let overlay = null;
+
+            function finish() {
+                clearTimeout(timer);
+                timer = null;
+                if (overlay) { overlay.destroy(); overlay = null; }
+                longMode = false;
+                pointerId = null;
+            }
+
+            button.addEventListener('pointerdown', (e) => {
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
+                if (pointerId !== null) return;
+                pointerId = e.pointerId;
+                startX = lastX = e.clientX;
+                startY = lastY = e.clientY;
+                moved = false;
+                longMode = false;
+                try { button.setPointerCapture(e.pointerId); } catch (err) {}
+
+                timer = setTimeout(() => {
+                    timer = null;
+                    longMode = true;
+                    overlay = showRatingOverlay(student, startX, startY);
+                    overlay.update(lastX, lastY);
+                    vibrate(15);
+                }, LONG_PRESS_MS);
+            });
+
+            button.addEventListener('pointermove', (e) => {
+                if (e.pointerId !== pointerId) return;
+                lastX = e.clientX;
+                lastY = e.clientY;
+                if (longMode) {
+                    overlay.update(lastX, lastY);
+                } else if (timer !== null &&
+                           Math.hypot(lastX - startX, lastY - startY) > MOVE_TOLERANCE) {
+                    // Finger bewegt sich vor dem Halten: kein Tippen, kein Overlay
+                    clearTimeout(timer);
+                    timer = null;
+                    moved = true;
+                }
+            });
+
+            button.addEventListener('pointerup', (e) => {
+                if (e.pointerId !== pointerId) return;
+                if (longMode) {
+                    const value = overlay.value();
+                    finish();
+                    if (value !== null) setRating(student, value);
+                } else {
+                    const isTap = !moved;
+                    finish();
+                    if (isTap) toggleRating(student);
+                }
+            });
+
+            button.addEventListener('pointercancel', (e) => {
+                if (e.pointerId !== pointerId) return;
+                finish();
+            });
+
+            // Seiten-Scrollen während der Auswahl verhindern
+            button.addEventListener('touchmove', (e) => {
+                if (longMode && e.cancelable) e.preventDefault();
+            }, { passive: false });
+
+            // Kontextmenü (langer Druck / Rechtsklick) unterdrücken
+            button.addEventListener('contextmenu', (e) => e.preventDefault());
+
+            // Tastatur (Enter/Leertaste auf fokussiertem Button) = nächste Stufe
+            button.addEventListener('click', (e) => {
+                if (e.detail === 0) toggleRating(student);
+            });
+        }
+
 		function showEditStudentsDialog() {
 		    document.getElementById('editStudentsDialog').classList.remove('hidden');
 		    updateStudentList();
+		    renderEditScaleEditor();
 		}
 
 		function hideEditStudentsDialog() {
