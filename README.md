@@ -15,5 +15,5 @@
 - [Namen lernen](https://feg-sol.github.io/Tools//namen-lernen.html)  
   *Bilder laden und Gesichter markieren*
 
-- [Schnipselrekorder](https://feg-sol.github.io/Tools//schnipselrekorder.html)  
-  *Schnipselweise Audio aufnehmen und automatisch transkribieren lassen*
+- [Feedback-Rekorder](https://feg-sol.github.io/Tools//feedback-rekorder.html)  
+  *Schnipselweise Feedback als Audio aufnehmen und automatisch transkribieren lassen*
