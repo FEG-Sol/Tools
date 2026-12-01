@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>Schnipselrekorder</title>
+<title>Feedback-Rekorder</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f5bd5'/%3E%3Cpath d='M7 13v6M12 9v14M17 12v8M22 7v18M27 14v4' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -70,10 +70,20 @@ select{background:var(--card);border:1px solid var(--line);border-radius:8px;pad
 .menu{position:relative}
 .menu>summary{list-style:none;cursor:pointer}
 .menu>summary::-webkit-details-marker{display:none}
-.menu-list{position:absolute;right:0;top:36px;z-index:10;min-width:210px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:5px}
+.menu-list{position:absolute;right:0;top:calc(100% + 4px);z-index:10;width:max-content;min-width:210px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:5px}
 .menu-list button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:8px 10px;font-size:14px}
 .menu-list button:hover:not(:disabled){background:var(--soft)}
 .menu-list button.danger{color:var(--rec)}
+.dl{display:flex;align-items:center;gap:6px;padding:4px 5px 4px 10px;font-size:14px}
+.dl span{margin-right:auto;padding-right:8px;white-space:nowrap}
+.menu-list .dl button{width:auto;border:1px solid var(--line);padding:5px 9px;font-size:13px}
+.menu-list .dl button:hover:not(:disabled){border-color:var(--accent)}
+.menu-sep{border:0;border-top:1px solid var(--line);margin:5px 0}
+summary.btn::-webkit-details-marker{display:none}
+summary.btn{list-style:none;cursor:pointer}
+.add{display:grid;place-items:center;min-height:130px;border:2px dashed var(--line);border-radius:16px;background:none;color:var(--muted)}
+.add:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.add svg{width:36px;height:36px;stroke-width:1.6}
 .menu-info{padding:5px 10px 7px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line);margin-bottom:4px;font-variant-numeric:tabular-nums}
 .grip{width:24px;margin-left:-6px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .grip svg{pointer-events:none}
@@ -148,9 +158,9 @@ dialog .row{justify-content:flex-end}
 
 <header>
   <div class="wrap bar">
-    <h1>Schnipselrekorder</h1>
+    <h1>Feedback-Rekorder</h1>
     <div class="seg" id="langs" role="group" aria-label="Sprache der Transkription"></div>
-    <button class="btn" id="export-md">Transkripte (.md)</button>
+    <div id="download"></div>
   </div>
   <div class="wrap" id="status" hidden><span id="status-text"></span><progress id="status-bar" max="100" hidden></progress></div>
 </header>
@@ -159,10 +169,10 @@ dialog .row{justify-content:flex-end}
   <div class="wrap">
     <div id="banners"></div>
     <details class="panel" id="setup">
-      <summary>Kacheln &amp; Einstellungen</summary>
+      <summary>Feedback-Kacheln &amp; Einstellungen</summary>
       <div class="panel-body">
-        <textarea id="names" placeholder="Ein Kachelname pro Zeile&#10;Anna&#10;Bert&#10;Caro" aria-label="Kachelnamen, einer pro Zeile"></textarea>
-        <div class="row"><button class="btn primary" id="create">Kacheln erstellen</button></div>
+        <textarea id="names" placeholder="Ein Feedback-Name pro Zeile&#10;Anna&#10;Ben&#10;Clara" aria-label="Namen der Feedbacks, einer pro Zeile"></textarea>
+        <div class="row"><button class="btn primary" id="create">Feedbacks erstellen</button></div>
         <div class="row">
           <label>Whisper-Modell
             <select id="model">
@@ -177,7 +187,7 @@ dialog .row{justify-content:flex-end}
           <label><input type="checkbox" id="compact"> Transkripte gekürzt anzeigen</label>
         </div>
         <p class="hint">Aufnahmen und Texte werden nur in diesem Browser gespeichert. Die Transkription läuft auf deinem Gerät. Beim ersten Mal wird das Whisper-Modell heruntergeladen (am besten im WLAN). Kommt nur Unsinn heraus, hilft es oft, „Grafikkarte nutzen“ abzuschalten.</p>
-        <div class="row"><button class="btn" id="reset">Alle Kacheln löschen …</button></div>
+        <div class="row"><button class="btn" id="reset">Alle Feedbacks löschen …</button></div>
       </div>
     </details>
   </div>
@@ -312,6 +322,8 @@ const ICON = {
   redo: '<path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M18 3.500v4h-4"/>',
   trash: '<path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l1 12.500h9l1-12.500"/>',
   grip: '<circle class="f" cx="9" cy="6" r="1.600"/><circle class="f" cx="15" cy="6" r="1.600"/><circle class="f" cx="9" cy="12" r="1.600"/><circle class="f" cx="15" cy="12" r="1.600"/><circle class="f" cx="9" cy="18" r="1.600"/><circle class="f" cx="15" cy="18" r="1.600"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  download: '<path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/>',
   more: '<circle class="f" cx="5" cy="12" r="1.700"/><circle class="f" cx="12" cy="12" r="1.700"/><circle class="f" cx="19" cy="12" r="1.700"/>'
 };
 const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
@@ -340,12 +352,14 @@ function buildMenu(label, ...items) {
 
 /* ---------- Meldungen ---------- */
 function toast(msg, { action, onAction, onExpire, ms = 4000 } = {}) {
-  const el = h('div', { className: 'toast' }, h('span', { textContent: msg }));
+  const text = h('span', { textContent: msg });
+  const el = h('div', { className: 'toast' }, text);
   let timer;
   const close = expired => { clearTimeout(timer); el.remove(); if (expired) onExpire?.(); };
   if (action) el.append(h('button', { textContent: action, onclick: () => { close(false); onAction(); } }));
   $('#toasts').append(el);
-  timer = setTimeout(() => close(true), ms);
+  if (ms) timer = setTimeout(() => close(true), ms); // ms = 0: bleibt stehen
+  return { set: m => { text.textContent = m; }, close: () => close(false) };
 }
 function banner(msg) { $('#banners').append(h('div', { className: 'banner', textContent: msg, role: 'alert' })); }
 
@@ -354,6 +368,7 @@ let db = null;
 const memory = new Map();
 const req = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 async function openDB() {
+  // interner Name bleibt unverändert, damit vorhandene Aufnahmen erhalten bleiben
   const r = indexedDB.open('schnipselrekorder', 1);
   r.onupgradeneeded = () => { r.result.createObjectStore('meta'); r.result.createObjectStore('audio'); };
   return req(r);
@@ -423,7 +438,7 @@ async function pcm44(id) {
   while (pcmCache.size > 8) pcmCache.delete(pcmCache.keys().next().value);
   return data;
 }
-/* Schnipsel aneinanderhängen, kurze Blenden gegen Knackser */
+/* Clips aneinanderhängen, kurze Blenden gegen Knackser */
 async function joinSnips(snips) {
   const parts = [];
   for (const s of snips) parts.push(await pcm44(s.id));
@@ -470,7 +485,9 @@ const snipEl = id => grid.querySelector(`li[data-snip="${id}"]`);
 
 function renderAll() {
   grid.replaceChildren(...state.tiles.map(buildTile));
-  if (!state.tiles.length) grid.append(h('div', { id: 'empty', textContent: 'Noch keine Kacheln. Trage oben Namen ein – einen pro Zeile.' }));
+  const add = h('button', { type: 'button', className: 'add', innerHTML: icon('plus'), title: 'Feedback hinzufügen', 'aria-label': 'Feedback hinzufügen', disabled: readOnly, onclick: addTile });
+  if (!state.tiles.length) grid.append(h('div', { id: 'empty', textContent: 'Noch keine Feedbacks. Trage oben Namen ein (einen pro Zeile) oder tippe auf +.' }));
+  grid.append(add);
   state.tiles.forEach(t => autosize(tileEl(t.id)));
 }
 function renderTile(id) {
@@ -490,22 +507,24 @@ function buildTile(tile) {
   const isRec = rec && rec.tileId === tile.id;
   const playingAll = player.tileId === tile.id && player.all;
 
-  const name = h('input', { className: 'name', value: tile.name, 'aria-label': 'Kachelname',
+  const name = h('input', { className: 'name', value: tile.name, 'aria-label': 'Name des Feedbacks',
     onchange: e => { tile.name = e.target.value.trim() || tile.name; e.target.value = tile.name; save(); },
     onkeydown: e => { if (e.key === 'Enter') e.target.blur(); } });
 
-  const lang = h('select', { className: 'tlang', title: 'Sprache dieser Kachel', 'aria-label': 'Sprache dieser Kachel',
-    onchange: e => { tile.lang = e.target.value; save(); if (tile.snips.length) toast('Gilt für neue Aufnahmen. Vorhandene Schnipsel über das ⋯-Menü neu transkribieren.'); } },
+  const lang = h('select', { className: 'tlang', title: 'Sprache dieses Feedbacks', 'aria-label': 'Sprache dieses Feedbacks',
+    onchange: e => { tile.lang = e.target.value; save(); if (tile.snips.length) toast('Gilt für neue Aufnahmen. Vorhandene Clips über das ⋯-Menü neu transkribieren.'); } },
     h('option', { value: '', textContent: `Std. (${LANGS[state.settings.lang]})` }),
     ...Object.entries(LANGS).map(([v, l]) => h('option', { value: v, textContent: l })));
   lang.value = tile.lang || '';
 
-  const menu = buildMenu('Kachel-Menü',
-    h('button', { type: 'button', textContent: 'Alle Texte kopieren', disabled: !tile.snips.some(s => s.text), onclick: () => copy(tile.snips.map(s => s.text).filter(Boolean).join('\n\n'), 'Texte kopiert') }),
+  const menu = buildMenu('Feedback-Menü',
+    h('div', { className: 'menu-info', textContent: 'Dieses Feedback' }),
+    ...exportRows(tile),
+    h('hr', { className: 'menu-sep' }),
     h('button', { type: 'button', textContent: 'Alle neu transkribieren', disabled: !tile.snips.length, onclick: () => { if (tile.snips.some(s => s.edited) && !confirm('Von Hand geänderte Texte werden überschrieben. Fortfahren?')) return; tile.snips.forEach(enqueue); } }),
-    h('button', { type: 'button', textContent: 'Kachel löschen', className: 'danger', onclick: () => deleteTile(tile.id) }));
+    h('button', { type: 'button', textContent: 'Feedback löschen', className: 'danger', onclick: () => deleteTile(tile.id) }));
 
-  const grip = iconBtn('grip', 'Kachel verschieben (ziehen oder Pfeiltasten)', null, { className: 'icon grip', disabled: readOnly,
+  const grip = iconBtn('grip', 'Feedback verschieben (ziehen oder Pfeiltasten)', null, { className: 'icon grip', disabled: readOnly,
     onpointerdown: e => dragTile(e, tile.id),
     onkeydown: e => {
       const d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
@@ -521,9 +540,8 @@ function buildTile(tile) {
     h('div', { className: 'info' },
       h('div', { className: 'time', textContent: isRec ? fmt((performance.now() - (rec.started || performance.now())) / 1000) : fmt(total) }),
       isRec ? h('div', { className: 'meter' }, h('i'))
-            : h('div', { className: 'sub', textContent: tile.snips.length ? `${tile.snips.length} Schnipsel` : 'Zum Aufnehmen tippen' })),
-    iconBtn(playingAll ? 'stop' : 'play', playingAll ? 'Wiedergabe stoppen' : 'Alle abspielen', () => togglePlay(tile.id, null), { disabled: !tile.snips.length }),
-    h('button', { type: 'button', className: 'btn mp3', textContent: 'MP3', title: 'Kachel als MP3 exportieren', disabled: !tile.snips.length, onclick: e => exportMp3(tile.id, e.currentTarget) }));
+            : h('div', { className: 'sub', textContent: tile.snips.length ? `${tile.snips.length} ${tile.snips.length === 1 ? 'Clip' : 'Clips'}` : 'Zum Aufnehmen tippen' })),
+    iconBtn(playingAll ? 'stop' : 'play', playingAll ? 'Wiedergabe stoppen' : 'Alle abspielen', () => togglePlay(tile.id, null), { disabled: !tile.snips.length }));
 
   const timeline = h('div', { className: 'timeline' + (tile.snips.length ? '' : ' empty') },
     ...tile.snips.map((s, n) => buildBlock(tile, s, n)));
@@ -538,7 +556,7 @@ function buildBlock(tile, s, n) {
   const w = 100 / s.peaks.length;
   const bars = s.peaks.map((p, i) => { const hgt = Math.max(6, p * 100); return `<rect x="${(i * w).toFixed(2)}" y="${((100 - hgt) / 2).toFixed(1)}" width="${(w * .6).toFixed(2)}" height="${hgt.toFixed(1)}"/>`; }).join('');
   const el = h('button', { type: 'button', className: 'block', 'data-snip': s.id,
-    title: `Schnipsel ${n + 1} · ${fmt(s.dur)} – tippen: abspielen, ziehen: verschieben`,
+    title: `Clip ${n + 1} · ${fmt(s.dur)} – tippen: abspielen, ziehen: verschieben`,
     innerHTML: `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${bars}</svg><b>${n + 1}</b><i></i>` });
   el.style.flexGrow = Math.max(s.dur, 0.1);
   if (player.snipId === s.id) el.classList.add('playing');
@@ -552,7 +570,7 @@ function buildSnip(tile, s, n) {
   const playing = !player.all && player.snipId === s.id;
   const item = (act, ico, label, onclick, extra = {}) =>
     h('button', { type: 'button', 'data-act': act, innerHTML: icon(ico) + label, onclick, ...extra });
-  const menu = buildMenu(`Menü zu Schnipsel ${n + 1}`,
+  const menu = buildMenu(`Menü zu Clip ${n + 1}`,
     h('div', { className: 'menu-info', textContent: snipInfo(s) }),
     item('play', playing ? 'stop' : 'play', playing ? 'Stoppen' : 'Abspielen', () => togglePlay(tile.id, s.id)),
     item('copy', 'copy', 'Text kopieren', () => copy(s.text, 'Text kopiert'), { disabled: !s.text }),
@@ -572,12 +590,12 @@ function buildBody(s) {
   else if (s.status === 'none') box.append(h('div', { className: 'state' }, h('button', { className: 'link', textContent: 'Transkribieren', onclick: () => enqueue(s) })));
   if (s.status === 'done' || s.text) {
     box.append(h('textarea', { className: 'text', rows: 1, value: s.text, placeholder: 'Kein Text erkannt', 'aria-label': 'Transkript',
-      oninput: e => { s.text = e.target.value; s.edited = true; autosize(e.target); const b = snipEl(s.id)?.querySelector('[data-act="copy"]'); if (b) b.disabled = !s.text; save(); },
+      oninput: e => { s.text = e.target.value; s.edited = true; autosize(e.target); const b = snipEl(s.id)?.querySelector('[data-act="copy"]'); if (b) b.disabled = !s.text; syncTileMenu(findSnip(s.id)?.tile); save(); },
       onfocus: e => autosize(e.target) }));
   }
   return box;
 }
-/* nur den Textbereich eines Schnipsels erneuern, damit Ziehen und Tippen nicht gestört werden */
+/* nur den Textbereich eines Clips erneuern, damit Ziehen und Tippen nicht gestört werden */
 function updateSnip(id) {
   const found = findSnip(id), li = snipEl(id);
   if (!found || !li) return;
@@ -586,7 +604,7 @@ function updateSnip(id) {
   li.querySelector('.menu-info').textContent = snipInfo(s);
   li.querySelector('[data-act="copy"]').disabled = !s.text;
   li.querySelector('[data-act="redo"]').disabled = s.status === 'queued' || s.status === 'running';
-  tileEl(found.tile.id).querySelector('.thead .menu-list button').disabled = !found.tile.snips.some(x => x.text);
+  syncTileMenu(found.tile);
   autosize(li);
 }
 
@@ -604,15 +622,22 @@ function deleteSnip(tileId, id) {
   stopPlayback();
   const [s] = t.snips.splice(i, 1);
   save(true); renderTile(tileId);
-  toast('Schnipsel gelöscht', { ms: 7000, action: 'Rückgängig',
+  toast('Clip gelöscht', { ms: 7000, action: 'Rückgängig',
     onAction: () => {
       const tile = tileById(tileId);
-      if (!tile) return toast('Die Kachel gibt es nicht mehr.');
+      if (!tile) return toast('Das Feedback gibt es nicht mehr.');
       tile.snips.splice(Math.min(i, tile.snips.length), 0, s);
       if (s.status === 'queued' || s.status === 'running') enqueue(s);
       save(true); renderTile(tileId);
     },
     onExpire: () => { if (!findSnip(id)) delAudio(id); } });
+}
+function addTile() {
+  const tile = { id: uid(), name: `Feedback ${state.tiles.length + 1}`, lang: '', snips: [] };
+  state.tiles.push(tile);
+  save(true); renderAll();
+  tileEl(tile.id).scrollIntoView({ block: 'nearest' });
+  navigator.storage?.persist?.().catch(() => {});
 }
 function moveTile(id, to) {
   const from = state.tiles.findIndex(t => t.id === id);
@@ -925,7 +950,10 @@ function stopPlayback() {
 audioEl.addEventListener('ended', () => { if (player.url && audioEl.src === player.url) stopPlayback(); });
 
 /* ---------- Export ---------- */
-const safeName = s => s.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').replace(/^[.\s]+|[.\s]+$/g, '').slice(0, 100) || 'aufnahme';
+const safeName = s => {
+  const n = s.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').replace(/^[.\s]+|[.\s]+$/g, '').slice(0, 100) || 'aufnahme';
+  return /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(n) ? '_' + n : n; // unter Windows reservierte Namen
+};
 let pendingFile = null;
 function download(file) {
   const url = URL.createObjectURL(file);
@@ -947,48 +975,156 @@ $('#share-go').onclick = async () => {
 $('#share-dl').onclick = () => { download(pendingFile); $('#share').close(); };
 $('#share-close').onclick = () => $('#share').close();
 
-async function exportMp3(tileId, button) {
-  const tile = tileById(tileId);
-  button.disabled = true; button.textContent = '…';
-  try {
-    const { data } = await joinSnips(tile.snips.slice());
-    const pcm = toInt16(data);
-    const enc = new lamejs.Mp3Encoder(1, 44100, 64);
-    const out = [];
-    for (let i = 0, n = 0; i < pcm.length; i += 1152, n++) {
-      const chunk = enc.encodeBuffer(pcm.subarray(i, i + 1152));
-      if (chunk.length) out.push(new Uint8Array(chunk));
-      if (n % 150 === 149) await new Promise(r => setTimeout(r));
-    }
-    const end = enc.flush();
-    if (end.length) out.push(new Uint8Array(end));
-    deliver(new File(out, safeName(tile.name) + '.mp3', { type: 'audio/mpeg' }));
-  } catch (e) {
-    console.error(e); toast('MP3-Export fehlgeschlagen: ' + e.message, { ms: 8000 });
-  } finally { button.disabled = false; button.textContent = 'MP3'; }
+const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
+const hasText = tile => tile.snips.some(s => s.text.trim());
+
+/* ZIP ohne Kompression (für den MP3-Sammeldownload und als Hülle für .docx) */
+const CRC = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+function zip(files, type = 'application/zip') {
+  const enc = new TextEncoder(), body = [], central = [];
+  const d = new Date();
+  const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  const record = fields => { // [Bytes, Wert] -> little endian
+    const out = new DataView(new ArrayBuffer(fields.reduce((n, f) => n + f[0], 0)));
+    let o = 0;
+    for (const [size, v] of fields) { size === 2 ? out.setUint16(o, v, true) : out.setUint32(o, v, true); o += size; }
+    return new Uint8Array(out.buffer);
+  };
+  let offset = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name);
+    const data = typeof f.data === 'string' ? enc.encode(f.data) : f.data;
+    let c = 0xffffffff;
+    for (let i = 0; i < data.length; i++) c = CRC[(c ^ data[i]) & 255] ^ (c >>> 8);
+    c = (c ^ 0xffffffff) >>> 0;
+    // Flag 0x0800: Dateinamen sind UTF-8 (Umlaute)
+    const common = [[2, 20], [2, 0x0800], [2, 0], [2, time], [2, date], [4, c], [4, data.length], [4, data.length], [2, name.length], [2, 0]];
+    const local = record([[4, 0x04034b50], ...common]);
+    body.push(local, name, data);
+    central.push(record([[4, 0x02014b50], [2, 20], ...common, [2, 0], [2, 0], [2, 0], [4, 0], [4, offset]]), name);
+    offset += local.length + name.length + data.length;
+  }
+  const size = central.reduce((n, p) => n + p.length, 0);
+  const end = record([[4, 0x06054b50], [2, 0], [2, 0], [2, files.length], [2, files.length], [4, size], [4, offset], [2, 0]]);
+  return new Blob([...body, ...central, end], { type });
 }
 
-$('#export-md').onclick = () => {
-  const parts = [];
-  for (const t of state.tiles) {
-    const texts = t.snips.map(s => s.text.trim()).filter(Boolean);
-    if (texts.length) parts.push(`# ${t.name}\n\n${texts.join('\n\n')}`);
-  }
-  if (!parts.length) return toast('Es gibt noch keine Transkripte.');
-  const open = state.tiles.flatMap(t => t.snips).filter(s => s.status !== 'done' && !s.text).length;
-  if (open) toast(`Hinweis: ${open} Schnipsel ohne Transkript fehlen in der Datei.`, { ms: 7000 });
-  const d = new Date(), day = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
-  deliver(new File([parts.join('\n\n') + '\n'], `transkripte-${day}.md`, { type: 'text/markdown' }));
-};
+const DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+function buildDocx(list) {
+  const esc = s => s.replace(/[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const para = (text, style) => `<w:p>${style ? `<w:pPr><w:pStyle w:val="${style}"/></w:pPr>` : ''}<w:r><w:t xml:space="preserve">${esc(text)}</w:t></w:r></w:p>`;
+  const body = list.map(t => para(t.name, 'Heading1') + t.texts.flatMap(x => x.split(/\n+/)).filter(x => x.trim()).map(x => para(x)).join('')).join('');
+  const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const rels = (type, target) => `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/${type}" Target="${target}"/></Relationships>`;
+  const CT = 'application/vnd.openxmlformats-officedocument.wordprocessingml';
+  return zip([
+    { name: '[Content_Types].xml', data: `${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${CT}.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${CT}.styles+xml"/></Types>` },
+    { name: '_rels/.rels', data: rels('officeDocument', 'word/document.xml') },
+    { name: 'word/_rels/document.xml.rels', data: rels('styles', 'styles.xml') },
+    { name: 'word/styles.xml', data: `${head}<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri" w:eastAsia="Calibri"/><w:sz w:val="22"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="259" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="360" w:after="160"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:color w:val="2F3A8F"/><w:sz w:val="32"/></w:rPr></w:style></w:styles>` },
+    { name: 'word/document.xml', data: `${head}<w:document ${W}><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1134" w:left="1417" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>` }
+  ], DOCX_TYPE);
+}
 
-async function copy(text, msg) {
+const FORMATS = {
+  md: { label: 'Markdown', type: 'text/markdown', build: list => list.map(t => `# ${t.name}\n\n${t.texts.join('\n\n')}`).join('\n\n') + '\n' },
+  txt: { label: 'Text (.txt)', type: 'text/plain', build: list => list.map(t => `${t.name}\n\n${t.texts.join('\n\n')}`).join('\n\n\n') + '\n' },
+  docx: { label: 'Word (.docx)', type: DOCX_TYPE, build: buildDocx }
+};
+/* tileId = null: alle Feedbacks */
+function exportText(tileId, format, asCopy) {
+  const tiles = tileId ? [tileById(tileId)] : state.tiles;
+  const list = tiles.map(t => ({ name: t.name, texts: t.snips.map(s => s.text.trim()).filter(Boolean) })).filter(t => t.texts.length);
+  if (!list.length) return toast('Es gibt noch keine Transkripte.');
+  const f = FORMATS[format];
+  const open = tiles.flatMap(t => t.snips).filter(s => s.status !== 'done' && !s.text).length;
+  const note = open ? `Hinweis: ${open} ${open === 1 ? 'Clip' : 'Clips'} ohne Transkript ${open === 1 ? 'fehlt' : 'fehlen'}.` : '';
+  if (asCopy) return copy(f.build(list), `${f.label} kopiert. ${note}`.trim(), note ? 7000 : 2000);
+  if (note) toast(note, { ms: 7000 });
+  const base = tileId ? safeName(tiles[0].name) : `feedbacks-${today()}`;
+  deliver(new File([f.build(list)], `${base}.${format}`, { type: f.type }));
+}
+
+const pause = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); }); // anders als setTimeout in Hintergrund-Tabs nicht gedrosselt
+async function encodeMp3(snips) {
+  const { data } = await joinSnips(snips);
+  const pcm = toInt16(data);
+  const enc = new lamejs.Mp3Encoder(1, 44100, 64);
+  const out = [];
+  for (let i = 0, n = 0; i < pcm.length; i += 1152, n++) {
+    const chunk = enc.encodeBuffer(pcm.subarray(i, i + 1152));
+    if (chunk.length) out.push(new Uint8Array(chunk));
+    if (n % 150 === 149) await pause();
+  }
+  const end = enc.flush();
+  if (end.length) out.push(new Uint8Array(end));
+  return new Blob(out, { type: 'audio/mpeg' });
+}
+let exporting = false;
+/* tileId = null: alle Feedbacks als ZIP mit je einer MP3 */
+async function exportMp3(tileId) {
+  if (exporting) return toast('Es läuft bereits ein MP3-Export.');
+  const tiles = (tileId ? [tileById(tileId)] : state.tiles).filter(t => t.snips.length).map(t => ({ name: t.name, snips: t.snips.slice() }));
+  if (!tiles.length) return toast('Es gibt noch keine Aufnahmen.');
+  exporting = true;
+  const progress = toast('MP3 wird erstellt …', { ms: 0 });
+  try {
+    const files = [], used = new Set();
+    for (const [i, t] of tiles.entries()) {
+      if (!tileId) progress.set(`MP3 wird erstellt: ${i + 1} von ${tiles.length} …`);
+      const base = safeName(t.name);
+      let name = base;
+      for (let k = 2; used.has(name.toLowerCase()); k++) name = `${base} (${k})`; // gleiche Namen nicht überschreiben
+      used.add(name.toLowerCase());
+      const blob = await encodeMp3(t.snips);
+      files.push({ name: name + '.mp3', data: new Uint8Array(await blob.arrayBuffer()) });
+    }
+    deliver(tileId ? new File([files[0].data], files[0].name, { type: 'audio/mpeg' })
+      : new File([zip(files)], `feedbacks-mp3-${today()}.zip`, { type: 'application/zip' }));
+  } catch (e) {
+    console.error(e); toast('MP3-Export fehlgeschlagen: ' + e.message, { ms: 8000 });
+  } finally { exporting = false; progress.close(); }
+}
+
+/* Zeilen für das Download-Menü, gesamt (ohne tile) oder für ein Feedback */
+function exportRows(tile) {
+  const id = tile?.id || null;
+  const btn = (text, label, need, onclick) => h('button', { type: 'button', textContent: text, 'aria-label': label, 'data-need': need,
+    disabled: !!tile && (need === 'text' ? !hasText(tile) : !tile.snips.length), onclick });
+  const row = (name, ...buttons) => h('div', { className: 'dl' }, h('span', { textContent: name }), ...buttons);
+  const textRow = (format, copyable) => {
+    const { label } = FORMATS[format];
+    return row(label,
+      copyable && btn('Kopieren', `${label} kopieren`, 'text', () => exportText(id, format, true)),
+      btn('Download', `${label} herunterladen`, 'text', () => exportText(id, format, false)));
+  };
+  const mp3 = id ? 'MP3' : 'Alle MP3 (.zip)';
+  return [textRow('md', true), textRow('txt', true), textRow('docx', false),
+    row(mp3, btn('Download', `${mp3} herunterladen`, 'audio', () => exportMp3(id)))];
+}
+function syncTileMenu(tile) {
+  if (!tile) return;
+  tileEl(tile.id)?.querySelectorAll('.thead [data-need="text"]').forEach(b => { b.disabled = !hasText(tile); });
+}
+function bindDownloadMenu() {
+  const menu = buildMenu('Download', ...exportRows(null));
+  const summary = menu.querySelector('summary');
+  summary.className = 'btn';
+  summary.innerHTML = icon('download') + 'Download';
+  $('#download').replaceChildren(menu);
+}
+
+async function copy(text, msg, ms = 2000) {
   try { await navigator.clipboard.writeText(text); }
   catch {
     const a = h('textarea', { value: text }); document.body.append(a); a.select();
     const ok = document.execCommand('copy'); a.remove();
     if (!ok) return toast('Kopieren nicht möglich.');
   }
-  toast(msg, { ms: 2000 });
+  toast(msg, { ms });
 }
 
 /* ---------- Transkription ---------- */
@@ -1123,13 +1259,13 @@ $('#create').onclick = () => {
   state.tiles.push(...fresh.map(name => ({ id: uid(), name, lang: '', snips: [] })));
   save(true); renderAll();
   $('#names').value = '';
-  if (fresh.length < wanted.length) toast(`${fresh.length} Kacheln erstellt, doppelte Namen übersprungen.`);
+  if (fresh.length < wanted.length) toast(`${fresh.length} Feedbacks erstellt, doppelte Namen übersprungen.`);
   if (fresh.length) $('#setup').open = false;
   navigator.storage?.persist?.().catch(() => {});
 };
 $('#reset').onclick = () => {
   if (!state.tiles.length) return;
-  if (!confirm('Wirklich ALLE Kacheln mit Aufnahmen und Texten löschen? Das lässt sich nicht rückgängig machen.')) return;
+  if (!confirm('Wirklich ALLE Feedbacks mit Aufnahmen und Texten löschen? Das lässt sich nicht rückgängig machen.')) return;
   if (rec) stopRecord(true);
   stopPlayback();
   state.tiles.forEach(t => t.snips.forEach(s => delAudio(s.id)));
@@ -1148,7 +1284,7 @@ document.addEventListener('visibilitychange', () => {
   if (saveTimer) flush();
 });
 addEventListener('pagehide', () => { flag.clear(); if (saveTimer) flush(); });
-addEventListener('beforeunload', e => { if (rec || saving) { e.preventDefault(); e.returnValue = ''; } });
+addEventListener('beforeunload', e => { if (rec || saving || exporting) { e.preventDefault(); e.returnValue = ''; } });
 
 /* ---------- Start ---------- */
 function acquireLock() {
@@ -1171,7 +1307,7 @@ function acquireLock() {
     console.error(e); loaded = false; db = null;
     banner('Der Browser-Speicher ist nicht verfügbar (privates Fenster?). Aufnahmen gehen beim Neuladen verloren.');
   }
-  if (readOnly) banner('Der Schnipselrekorder ist schon in einem anderen Tab geöffnet. Bitte dort weiterarbeiten oder den anderen Tab schließen und hier neu laden.');
+  if (readOnly) banner('Der Feedback-Rekorder ist schon in einem anderen Tab geöffnet. Bitte dort weiterarbeiten oder den anderen Tab schließen und hier neu laden.');
 
   // Wurde die Seite beim letzten Transkribieren abrupt beendet (z. B. Speichermangel)?
   const crashed = !readOnly && flag.get();
@@ -1183,6 +1319,7 @@ function acquireLock() {
     banner('Beim letzten Transkribieren wurde die Seite unerwartet beendet, vermutlich wegen Speichermangel. Es ist jetzt ein kleineres Modell gewählt und die automatische Transkription ausgeschaltet. Deine Aufnahmen sind gespeichert.');
   }
   bindSettings();
+  bindDownloadMenu();
   const pending = [];
   for (const s of state.tiles.flatMap(t => t.snips)) {
     if (s.status === 'queued' || s.status === 'running') {
